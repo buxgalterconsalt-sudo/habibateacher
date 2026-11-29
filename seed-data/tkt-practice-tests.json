@@ -1398,981 +1398,2111 @@
     ]
   },
   {
-    "module": 3,
-    "title": "TKT Module 3 · M3 V62 Full Test (80 questions)",
-    "source": "User-provided M3 V62 PDF; all 80 questions adapted to interactive format and answers checked against the paper content",
+    "module": 2,
+    "title": "TKT Module 2 · M2 V07 Full Test (80 questions)",
+    "source": "User-provided M2 V07.pdf; answer key printed in this paper",
     "duration_min": 80,
     "questions": [
       {
-        "text": "Teacher classroom language function: “That’s right, he’s wearing a jacket. Are jackets normally long or short?”",
+        "text": "Textbook rubric lesson aim: Choose the best summary of each paragraph.",
         "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
         ],
-        "correct": 6,
+        "correct": 1,
         "passage": ""
       },
       {
-        "text": "Teacher classroom language function: “Then the three friends woke up and continued their journey.”",
+        "text": "Textbook rubric lesson aim: Listen and group words by syllable count, then practise saying them.",
         "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Textbook rubric lesson aim: Complete a chart with the correct prefixes or suffixes.",
+        "options": [
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
         ],
         "correct": 2,
         "passage": ""
       },
       {
-        "text": "Teacher classroom language function: “You like that picture. Can you tell your partner why you like it?”",
+        "text": "Textbook rubric lesson aim: Indicate on a map the route Kate took according to information given.",
         "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Textbook rubric lesson aim: Read and listen to a dialogue and underline weak forms.",
+        "options": [
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Textbook rubric lesson aim: Circle the noun in each set that does not collocate with “have”.",
+        "options": [
+          "A. Developing pronunciation skills",
+          "B. Developing reading skills",
+          "C. Developing vocabulary"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-plan heading: Stronger students may dominate in pair work.",
+        "options": [
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-plan heading: Remember to use gestures to encourage self-correction whenever possible.",
+        "options": [
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 4,
         "passage": ""
       },
       {
-        "text": "Teacher classroom language function: “Stop writing now and pass your paper to the person on your left.”",
+        "text": "Lesson-plan heading: Develop dictionary skills.",
         "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher classroom language function: “A quarter past three is the same as three fifteen.”",
-        "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 0,
         "passage": ""
       },
       {
-        "text": "Teacher classroom language function: “What clothes do you normally only wear in cold weather? Any suggestions?”",
+        "text": "Lesson-plan heading: Students use dictionaries individually to check vocabulary meaning.",
         "options": [
-          "Clarifying",
-          "Giving instructions",
-          "Narrating",
-          "Modelling",
-          "Prompting a learner to continue",
-          "Eliciting language",
-          "Checking understanding"
-        ],
-        "correct": 5,
-        "passage": ""
-      },
-      {
-        "text": "A teacher asks learners to look at a text after a short pre-reading task. Which is NOT appropriate?",
-        "options": [
-          "Read carefully and tell me the gist.",
-          "Check whether your predictions were correct.",
-          "Read quickly and choose the best title."
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "A teacher uses a picture to interest elementary learners in a topic. Which suggestion is NOT appropriate?",
-        "options": [
-          "Say where you think the picture is.",
-          "Answer questions with a partner.",
-          "Speculate about what the people have been doing."
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 2,
         "passage": ""
       },
       {
-        "text": "A pre-intermediate learner asks if she can express a sentence another way. Which response is NOT appropriate?",
+        "text": "Lesson-plan heading: Students have difficulty with phonemic transcriptions.",
         "options": [
-          "It is highly unlikely anyone would express it that way.",
-          "It will not be very clear what you mean.",
-          "You can, but it sounds too formal."
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "A teacher checks whether learners remember “safe”. Which question is NOT appropriate?",
-        "options": [
-          "Give a word opposite in meaning to safe.",
-          "Where did we see safe yesterday?",
-          "You have all seen safe before. Do you understand it?"
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 1,
         "passage": ""
       },
       {
-        "text": "Learners write a complaint to a bank manager. Which advice is NOT appropriate?",
+        "text": "Lesson-plan heading: Dictionary on CD-ROM.",
         "options": [
-          "Check paragraphs and linking words in the final draft.",
-          "Register is unimportant if the complaint is clear.",
-          "Focus on communicating the complaint in the first draft."
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Learners struggle to say “atmosphere”. Which support is NOT appropriate?",
-        "options": [
-          "Listen and identify the word stress.",
-          "Notice that ph is pronounced /f/, as in enough.",
-          "Guess how to spell the word because it is difficult."
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "A teacher focuses on vocabulary learners will meet in a text. Which is NOT an appropriate activity?",
-        "options": [
-          "Guess meanings and create definitions.",
-          "Match words in the text to meanings below.",
-          "Underline unknown words and check whether context or a partner helps."
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Focus learners on the topic before they listen to an interview.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Check that learners understand grammar points during a presentation.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Get learners to share ideas before a speaking activity.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Check learners are following the instructions given.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Help learners understand key words before they read a text.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher activity: Observe learners so you can give feedback after a speaking activity.",
-        "options": [
-          "A. Asking concept questions",
-          "B. Brainstorming",
-          "C. Monitoring"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Type of writing error: “I like to introduce my town to you.”",
-        "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Type of writing error: “the huge park in centre”",
-        "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Type of writing error: “for most of the year, so everybody ...” (the missing comma after year)",
-        "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 3,
         "passage": ""
       },
       {
-        "text": "Type of writing error: “some of children’s games”",
+        "text": "Lesson-plan heading: Raise students’ awareness of learning strategies.",
         "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-plan heading: Students complete the task in groups.",
+        "options": [
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
         ],
         "correct": 2,
         "passage": ""
       },
       {
-        "text": "Type of writing error: “its nice that ice-cream is available”",
+        "text": "Lesson-plan heading: Students in pairs match phonemic transcriptions to spellings.",
         "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
+          "A. Lesson aims",
+          "B. Anticipated problems",
+          "C. Procedure and interaction",
+          "D. Aids and resources",
+          "E. Personal aims of the teacher"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "A lead-in uses photos of a famous singer and elicits what students know. Which aim is NOT appropriate?",
+        "options": [
+          "A. Give students a purpose for reading.",
+          "B. Learn new grammar items.",
+          "C. Develop prediction skills."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Students skim an article to check their true/false predictions. Which aim is NOT appropriate?",
+        "options": [
+          "A. Infer the writer’s attitude.",
+          "B. Scan for information.",
+          "C. Read only necessary information."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Students match paragraph headings with topic sentences. Which aim is NOT appropriate?",
+        "options": [
+          "A. Identify main points.",
+          "B. Read extensively.",
+          "C. Understand how a text develops."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Students match phrases in a text to definitions. Which aim is NOT appropriate?",
+        "options": [
+          "A. Learn new expressions.",
+          "B. Deduce meaning from context.",
+          "C. Develop oral fluency."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "A biography lesson highlights past forms and time adverbs before writing. Which aim is NOT appropriate?",
+        "options": [
+          "A. Develop writing skills.",
+          "B. Revise language.",
+          "C. Prepare for the writing stage."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Students research and write about a famous person, then peer-correct. Which aim is NOT appropriate?",
+        "options": [
+          "A. Focus on text layout.",
+          "B. Practise target language.",
+          "C. Develop independent learning skills."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Students display anonymous biographies and mingle to identify the people. Which aim is NOT appropriate?",
+        "options": [
+          "A. Practise reading.",
+          "B. Practise oral communication.",
+          "C. Practise editing."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Writing lesson stage order: Groups brainstorm reasons to keep a local swimming pool open.",
+        "options": [
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
         "correct": 3,
         "passage": ""
       },
       {
-        "text": "Type of writing error: “the park authoritys”",
+        "text": "Writing lesson stage order: Groups report their reasons to the whole class.",
         "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Type of writing error: “Now I’m to busy to go to the park”",
-        "options": [
-          "A. Verb form",
-          "B. Spelling",
-          "C. Articles",
-          "D. Punctuation"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Function of learner language: “We are going to write a description, right? But now we have to just talk and brainstorm ideas.”",
-        "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
         "correct": 6,
         "passage": ""
       },
       {
-        "text": "Function of learner language: “We could use headings, like buildings, shops, restaurants and sightseeing.”",
+        "text": "Writing lesson stage order: Students choose the six strongest reasons and the teacher writes them on the board.",
         "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
         "correct": 1,
         "passage": ""
       },
       {
-        "text": "Function of learner language: “Are we supposed to talk about our home town or the town we study in?”",
+        "text": "Writing lesson stage order: Groups draft a newspaper letter using three reasons.",
         "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
-        "correct": 0,
+        "correct": 4,
         "passage": ""
       },
       {
-        "text": "Function of learner language: “The teacher said we could choose, but I think the town we study in, so we can all contribute.”",
+        "text": "Writing lesson stage order: Groups write an improved draft of their letter.",
         "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Function of learner language: “Actually, I think it would be better to talk about our home towns. We would have more to say.”",
-        "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
         "correct": 7,
         "passage": ""
       },
       {
-        "text": "Function of learner language: “Umm, I suppose so. We’ll talk about our home towns.”",
+        "text": "Writing lesson stage order: Groups check and correct each other’s grammar and spelling.",
         "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Writing lesson stage order: The teacher collects all the letters to send to the editor.",
+        "options": [
+          "A. First: introduce the newspaper article and writing task",
+          "B. Choose the six best reasons",
+          "C. Peer-check grammar and spelling",
+          "D. Brainstorm reasons in groups",
+          "E. Write a draft letter",
+          "F. Collect the letters",
+          "G. Report group reasons to the class",
+          "H. Write an improved draft"
         ],
         "correct": 5,
         "passage": ""
       },
       {
-        "text": "Function of learner language: “What are the main attractions in your town, Suzanne?”",
+        "text": "Grammatical focus: “I ___ there for six years before moving to Budapest.” (complete with the correct verb form)",
         "options": [
-          "A. Asking for clarification",
-          "B. Giving an example",
-          "C. Giving yourself time to think",
-          "D. Including someone",
-          "E. Interrupting to make a point",
-          "F. Accepting a different opinion",
-          "G. Prioritising a task",
-          "H. Disagreeing"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Function of written learner language: “As you know, we are having a party for Martin on Saturday, at my house in the garden.”",
-        "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Function of written learner language: “It would be a good idea to bring a sweater.”",
-        "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
         ],
         "correct": 1,
         "passage": ""
       },
       {
-        "text": "Function of written learner language: “We can go shopping, decorate the house and then prepare the food.”",
+        "text": "Grammatical focus: “This is a kind of cheese ___ is made from goat’s milk.” (choose who or which)",
         "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
-        ],
-        "correct": 7,
-        "passage": ""
-      },
-      {
-        "text": "Function of written learner language: “That rice dish is delicious; I expect everyone will love it.”",
-        "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
-        ],
-        "correct": 4,
-        "passage": ""
-      },
-      {
-        "text": "Function of written learner language: “We will not have enough plates, but we can buy paper ones.”",
-        "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
         ],
         "correct": 6,
         "passage": ""
       },
       {
-        "text": "Function of written learner language: “I have lots of CDs. Is that enough, do you think? Mark is bringing music too.”",
+        "text": "Grammatical focus: “Where ___ if ___ a bird?” (complete using the correct verb forms)",
         "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Function of written learner language: “What time does your gym lesson finish on Saturday?”",
-        "options": [
-          "A. Requesting information",
-          "B. Giving advice",
-          "C. Asking for an opinion",
-          "D. Confirming facts",
-          "E. Speculating",
-          "F. Negotiating",
-          "G. Offering a solution",
-          "H. Suggesting a sequence"
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Why can a quiet period in a lesson be useful? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "A change of pace can help learning.",
-          "Learners need quiet time to consolidate learning.",
-          "The teacher can prepare the next activity."
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Are definitions always the best way to explain vocabulary? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "They can be more complex than the word.",
-          "They may not be memorable.",
-          "Learners can be encouraged to write their own definitions."
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Why should learners personalise new language? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "They dislike unfamiliar topics.",
-          "They remember language when it relates to real life.",
-          "Personalising can be more motivating."
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Why should teachers learn about their learners? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "To be aware of sensitive areas.",
-          "To treat them as individuals.",
-          "To discuss personal issues in class."
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Should feedback be given after every task? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "Feedback can make the task more meaningful.",
-          "Go through answers even when you know they are correct.",
-          "Feedback can give learners a sense of progress."
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Do teachers need to follow everything in a lesson plan? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "An activity may no longer be necessary.",
-          "Unpredicted problems may need attention.",
-          "Learners may find controlled practice boring."
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Why vary the tone and speed of your voice? Choose the trainee response that is NOT appropriate.",
-        "options": [
-          "It prevents learners becoming bored and stopping listening.",
-          "It makes it easier for learners to copy you.",
-          "Changes in voice can support meaning."
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Classroom management response: Some learners find it difficult to speak in front of the whole class.",
-        "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
         ],
         "correct": 5,
         "passage": ""
       },
       {
-        "text": "Classroom management response: Some learners fail group activities because they have not listened carefully to instructions.",
+        "text": "Grammatical focus: “Coffee ___ in Brazil. It ___ to many countries.” (complete with verb forms)",
         "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Classroom management response: A neighbouring teacher complains that your class is too noisy.",
-        "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Classroom management response: Learners do not see the point of student-centred activities.",
-        "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
         ],
         "correct": 4,
         "passage": ""
       },
       {
-        "text": "Classroom management response: Stronger learners are not challenged enough in group work.",
+        "text": "Grammatical focus: “I decided ___ a letter to my friend.” (complete with -ing or to + verb)",
         "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Grammatical focus: “Shanghai is the ___ city in the world.” (complete with an adjective)",
+        "options": [
+          "A. Superlatives",
+          "B. Past simple",
+          "C. Present continuous",
+          "D. Gerunds and infinitives",
+          "E. Present simple passive",
+          "F. Second conditional",
+          "G. Relative pronouns"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Test spelling of everyday food and cooking words. Which method is NOT suitable?",
+        "options": [
+          "A. Dictate words from a recipe.",
+          "B. Discuss differences between two kitchen pictures.",
+          "C. Find spelling mistakes in a restaurant menu."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Test word stress in country names. Which method is NOT suitable?",
+        "options": [
+          "A. Underline stressed syllables.",
+          "B. Categorise names by stress pattern.",
+          "C. Put country names in the correct place on a map."
         ],
         "correct": 2,
         "passage": ""
       },
       {
-        "text": "Classroom management response: Learners finish tasks early and there is time before the lesson ends.",
+        "text": "Test regular and irregular past simple forms. Which method is NOT suitable?",
         "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
+          "A. Tell a partner a story about last summer.",
+          "B. Write about hopes and future plans.",
+          "C. Complete a gap-fill about a bank robbery."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Test simple shopping conversations. Which method is NOT suitable?",
+        "options": [
+          "A. Read a text about new supermarkets in Britain.",
+          "B. Role-play buying shoes.",
+          "C. Record a department-store dialogue."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Test written narration of events. Which method is NOT suitable?",
+        "options": [
+          "A. Email a friend about a funny recent event.",
+          "B. Write a business letter ordering a product.",
+          "C. Write a story from picture sequence."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Teacher interest and reference book: Developing fluency skills.",
+        "options": [
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
         "correct": 7,
         "passage": ""
       },
       {
-        "text": "Classroom management response: You cannot remember all the learners’ names.",
+        "text": "Teacher interest and reference book: Exploiting a class library.",
         "options": [
-          "A. Ask learners to demonstrate the task.",
-          "B. Nominate monitors to ensure turn-taking.",
-          "C. Group learners of similar ability.",
-          "D. Prepare a seating plan.",
-          "E. Explain that learners can learn from each other.",
-          "F. Use pair work to encourage less confident learners.",
-          "G. Plan board work in advance.",
-          "H. Bring a backup game or quiz."
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Teacher role: After class, the teacher talks to individual learners about their progress.",
-        "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Teacher role: While monitoring pair work, the teacher explains why she agrees with learners’ opinions.",
-        "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Teacher role: The teacher stops controlled practice when learners start using L1.",
-        "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
         "correct": 1,
         "passage": ""
       },
       {
-        "text": "Teacher role: The teacher asks a learner to repeat the instructions.",
+        "text": "Teacher interest and reference book: Helping students become independent learners.",
         "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
         "correct": 2,
         "passage": ""
       },
       {
-        "text": "Teacher role: The teacher invites learners to ask for his views in a discussion.",
+        "text": "Teacher interest and reference book: Teaching intonation.",
         "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Teacher role: The teacher checks that noisy groups do not distract others.",
-        "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Teacher role: The teacher brings photocopied news articles to class.",
-        "options": [
-          "A. Planner",
-          "B. Manager",
-          "C. Assessor",
-          "D. Contributor"
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: Learners individually brainstorm words for city and countryside.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
-        ],
-        "correct": 5,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: The class chorally drills advice structures before a role-play.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: The class brainstorms vocabulary for describing people before describing family photos.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
-        ],
-        "correct": 6,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: Learners show written work to a partner and discuss it before handing it in.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: Two teams compete in a quiz on job vocabulary.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Purpose of interaction pattern: The teacher uses many mingling activities in the first lessons with a new class.",
-        "options": [
-          "A. Assess negotiating skills",
-          "B. Encourage peer feedback",
-          "C. Build confidence in functional language",
-          "D. Competitive language review",
-          "E. Build rapport",
-          "F. Quiet thinking time",
-          "G. Share known language"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
         "correct": 4,
         "passage": ""
       },
       {
-        "text": "Correction strategy: The teacher uses fingers to show where a mistake was made.",
+        "text": "Teacher interest and reference book: Teaching students at different levels.",
         "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
-        "correct": 1,
+        "correct": 6,
         "passage": ""
       },
       {
-        "text": "Correction strategy: The teacher drills words containing the target sounds.",
+        "text": "Teacher interest and reference book: Focusing on creative writing.",
         "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
-        ],
-        "correct": 0,
-        "passage": ""
-      },
-      {
-        "text": "Correction strategy: The teacher notes errors in a role-play and explains what was wrong and why in the next lesson.",
-        "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Correction strategy: The teacher uses a correction code on essays.",
-        "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Correction strategy: The teacher draws a timeline and reminds a learner not to use present perfect with past-time expressions.",
-        "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Correction strategy: The teacher echoes “I’ll give it to him when I will see him!” to prompt correction.",
-        "options": [
-          "A. Remedial practice",
-          "B. Prompting self-correction",
-          "C. Explaining the error"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Feedback focus: “Include a strong opening and link ideas together more.”",
-        "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Feedback focus: “A well-balanced argument; remember to allow time to check your work.”",
-        "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
-        ],
-        "correct": 2,
-        "passage": ""
-      },
-      {
-        "text": "Feedback focus: “Good use of adverbs such as however to link paragraphs.”",
-        "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
-        ],
-        "correct": 3,
-        "passage": ""
-      },
-      {
-        "text": "Feedback focus: “Try not to use the same adjectives too often.”",
-        "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
-        ],
-        "correct": 1,
-        "passage": ""
-      },
-      {
-        "text": "Feedback focus: “Your handwriting is getting easier to read.”",
-        "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
         ],
         "correct": 0,
         "passage": ""
       },
       {
-        "text": "Feedback focus: “Use synonyms to avoid repeating the same words.”",
+        "text": "Teacher interest and reference book: Using pictures to present language.",
         "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
+          "A. Poem into Poem",
+          "B. Using Readers in Language Teaching",
+          "C. Learning to Learn English",
+          "D. Learner English",
+          "E. English Phonetics and Phonology",
+          "F. Visuals for the Language Classroom",
+          "G. Mixed Ability Classes",
+          "H. Keep Talking"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The dictionary marker “[+ at]”.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 7,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The label “n” in a dictionary entry.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The definition “to look at someone in an angry way”.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The headword “scowl”.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The sentence “She looked at me with a scowl on her face.”",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 8,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The label “[C]”.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary information: The word “frown”.",
+        "options": [
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
         ],
         "correct": 3,
         "passage": ""
       },
       {
-        "text": "Feedback focus: “Use the irregular verb list to check your work.”",
+        "text": "Dictionary information: The label “[I]”.",
         "options": [
-          "A. Progress",
-          "B. Text organisation",
-          "C. Accuracy",
-          "D. Range"
+          "A. Headword",
+          "B. Definition",
+          "C. Register",
+          "D. Synonym",
+          "E. Plural form is possible",
+          "F. Verb has no object",
+          "G. Part of speech",
+          "H. Dependent preposition",
+          "I. Example sentence"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Forming and joining letters.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Developing students’ interactive strategies.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Aims and stages of a lesson.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Providing a clear written record for students.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Features of connected speech.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Unit content heading: Getting students to predict content.",
+        "options": [
+          "A. Planning a lesson",
+          "B. Using the blackboard",
+          "C. Teaching handwriting",
+          "D. Reading activities",
+          "E. Role-play",
+          "F. Teaching pronunciation",
+          "G. Testing"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Remove all verbs that follow prepositions from a text.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Replace nouns with nonsense words and ask learners to supply the originals.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Put spelling mistakes into a text.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Shorten and paraphrase parts of a text.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Rewrite a text informally and compare it with the original.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Purpose of text adaptation: Jumble paragraphs and ask learners to reorder them.",
+        "options": [
+          "A. Focus on linking words and phrases",
+          "B. Raise awareness of register",
+          "C. Make text accessible to weaker learners",
+          "D. Generate interest in the topic",
+          "E. Highlight grammatical patterns",
+          "F. Develop proofreading",
+          "G. Work out meaning from context"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Use leaflets and brochures to get ideas for a formal writing task.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Develop listening for detail as a whole class.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Act out conversations as doctors and patients.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Complete extra grammar practice at home.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Display collected information during presentations.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Learning aid: Call out the names of objects prompted by the teacher.",
+        "options": [
+          "A. Overhead transparencies",
+          "B. Workbooks",
+          "C. Authentic printed materials",
+          "D. Flashcards",
+          "E. Video clips",
+          "F. Role-cards",
+          "G. Bilingual dictionaries"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "A supplementary elementary activity: which idea is NOT appropriate for practising?",
+        "options": [
+          "A. Present simple questions.",
+          "B. Prepositions of time.",
+          "C. Reported speech."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Which learner group would this activity be LEAST suitable for?",
+        "options": [
+          "A. Teenagers.",
+          "B. Young children.",
+          "C. Young adults."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Which vocabulary area is NOT revised by this context?",
+        "options": [
+          "A. Places in town.",
+          "B. Free-time activities.",
+          "C. Train travel."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Which language function is NOT practised?",
+        "options": [
+          "A. Requesting.",
+          "B. Making plans.",
+          "C. Giving permission."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Which reading subskill is NOT practised?",
+        "options": [
+          "A. Reading for gist.",
+          "B. Reading for specific information.",
+          "C. Reading for detail."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Which interaction pattern is NOT required?",
+        "options": [
+          "A. Pair work.",
+          "B. Class mingle.",
+          "C. Individual work."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Which pre-teaching item is NOT useful?",
+        "options": [
+          "A. Telling the time.",
+          "B. Giving directions.",
+          "C. Expressing ability."
+        ],
+        "correct": 1,
+        "passage": ""
+      }
+    ]
+  },
+  {
+    "module": 2,
+    "title": "TKT Module 2 · M2 123c Full Test (80 questions)",
+    "source": "User-provided M2 123c.pdf; answer key included in the paper",
+    "duration_min": 80,
+    "questions": [
+      {
+        "text": "Lesson aim and learner profile: Practise answering enquiries on the telephone.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Practise note-taking skills.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 8,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Provide basic vocabulary for tourism.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Develop strategies for planning timed essays.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Practise giving clear explanations and instructions.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Revise spelling and basic sentence patterns.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 7,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Diagnose learners’ language needs.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Lesson aim and learner profile: Make connections with other school subjects.",
+        "options": [
+          "A. Office workers",
+          "B. Advanced writers preparing for a test",
+          "C. Large mixed-level class of 13-year-olds",
+          "D. Adults planning a holiday in Britain",
+          "E. Beginners aged four",
+          "F. New group with unknown level",
+          "G. Primary teachers preparing for an oral test",
+          "H. Individual with writing difficulties",
+          "I. University students listening to lectures"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Find words and phrases connected with keeping fit.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Listen to a story for a general idea of its topic.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: With a partner, identify the word that is different from the others and say why.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Listen again and mark the correct route on the map.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Listen to pairs of sentences and say whether the same or a different word is stressed.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Listen carefully and mark each sentence with an upward or downward arrow.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Choose past simple or present perfect to complete sentences.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Underline passive examples in a text and say why the writer uses them.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: After reading a story, choose the best title.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Lesson-stage aim: Decide which words go together in lexical sets.",
+        "options": [
+          "A. Reading for gist",
+          "B. Identifying connected speech",
+          "C. Listening for gist",
+          "D. Listening for specific information",
+          "E. Grouping vocabulary by meaning",
+          "F. Focusing on structures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: “hobbies, sports activities”",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: “learners will remember the present simple form”",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Learners listen to a recording about a morning routine and complete a diary page.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Learners carry out a class survey.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: “to try to speak louder”",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Put a simple chart on the board to remind learners of differences between adverbs.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Learners will probably not remember the different meanings of the adverbs.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Use different forms of encouragement when learners answer correctly.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: The first in a sequence of grammar revision lessons.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Lesson plan heading: Revise the present simple and adverbs such as sometimes, usually and always.",
+        "options": [
+          "A. Timetable fit",
+          "B. Main or subsidiary aim(s)",
+          "C. Personal aim(s)",
+          "D. Assumptions",
+          "E. Procedures"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 29. Following the warmer, introduce the holiday topic through learners’ own experience.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 30. Before reading, use the headlines to predict the text content.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 31. Check comprehension of the text with true/false statements.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 32. Notice examples of warnings and advice in the text.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 33. Prepare the poster by dividing its sections among individual learners.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Lesson stage: 34. Finish the poster task by displaying the completed work.",
+        "options": [
+          "A. Individually answer true/false questions to check comprehension.",
+          "B. Underline examples of warnings and advice in the text.",
+          "C. Display posters around the classroom.",
+          "D. Talk in groups about holiday experiences.",
+          "E. Individually write different sections of a poster.",
+          "F. In pairs, guess the content of a text about holidays from its headlines."
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Share information with the group and decide who should get the job.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Describe a picture to a partner and find what the two pictures have in common.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Complete each sentence with a word from the box.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Fill in a form with personal information.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Order ideas to make a plan for a composition.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Assessment focus: Match words in one column with definitions in another.",
+        "options": [
+          "A. Language items",
+          "B. Oral skills",
+          "C. Writing skills"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The dictionary’s phonemic transcription of “performance”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The abbreviation “US”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The label “noun”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The label “[C]”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: “the action of entertaining other people by dancing, singing, acting or playing music”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The expression “gave a superb performance”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 8,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The label “INFORMAL”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 7,
+        "passage": ""
+      },
+      {
+        "text": "Dictionary entry information: The expression “repeat performance”.",
+        "options": [
+          "A. American English",
+          "B. Noun-noun collocation",
+          "C. Definition",
+          "D. Part of speech",
+          "E. Pronunciation",
+          "F. Old-fashioned word",
+          "G. Countable noun",
+          "H. Register",
+          "I. Verb-noun collocation"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: I often find it difficult to know which words go together.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: I want a book that helps me understand and use English better.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: I need ways to explain new structures to beginners.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: I teach many classes and cannot prepare homework exercises for all of them.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 7,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: I need to help young learners develop vocabulary.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: Advanced learners want to know about people, places and events in newspapers and films.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Reference resource: Higher-level learners ask language questions that I find difficult to answer.",
+        "options": [
+          "A. Advanced learner’s grammar",
+          "B. Pictured dictionary",
+          "C. Language awareness book for teachers",
+          "D. CD-ROM pronunciation activities",
+          "E. Elementary grammar practice book",
+          "F. Dictionary of collocations",
+          "G. Dictionary of language and culture",
+          "H. Coursebook practice book"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Coursebook units begin with pair work, but learners are not confident speaking.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Exercises are good but too simple.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Reading tasks are too similar and need more variety.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Reading tasks do not challenge young learners enough.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Some exercises are too difficult for my class.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Revision appears at the end of each unit, but I want it at the start of lessons.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Mingling activities make the class too excited, so I do group work instead.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Units start with picture questions, but I sometimes prefer brainstorming about the picture.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Some learners have progressed and find the exercises too easy.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Strategy for adapting coursebooks: Young learners cannot concentrate on long listening passages.",
+        "options": [
+          "A. Shorten the material",
+          "B. Reorder the material",
+          "C. Change the level",
+          "D. Change the form of tasks"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Grammar book with team games and group activities.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Class library of graded readers.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Audio recordings with examples of different kinds of English.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 6,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Computer program with multiple-choice reading tests and answers.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 1,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Website with short stories.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Supplementary writing skills book.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Workbook with grammar gap-fill and multiple-choice exercises.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Flashcards with pictures of objects and their names.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Supplementary vocabulary book with photocopiable worksheets.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Teaching aim for supplementary material: Teacher resource book with short fun activities.",
+        "options": [
+          "A. Encourage extensive reading",
+          "B. Provide self-assessment resources",
+          "C. Provide warmer ideas",
+          "D. Develop organisation, planning and accuracy",
+          "E. Develop lexical knowledge",
+          "F. Improve learners’ accuracy",
+          "G. Hear a variety of accents"
+        ],
+        "correct": 2,
+        "passage": ""
+      },
+      {
+        "text": "Classroom aid activity: Overhead projector.",
+        "options": [
+          "A. Draft and redraft",
+          "B. Mingle to complete a survey",
+          "C. Learn the meaning of new vocabulary",
+          "D. Guess how a conversation will continue",
+          "E. Less-controlled speaking practice",
+          "F. Show pictures on transparencies"
+        ],
+        "correct": 5,
+        "passage": ""
+      },
+      {
+        "text": "Classroom aid activity: Computer.",
+        "options": [
+          "A. Draft and redraft",
+          "B. Mingle to complete a survey",
+          "C. Learn the meaning of new vocabulary",
+          "D. Guess how a conversation will continue",
+          "E. Less-controlled speaking practice",
+          "F. Show pictures on transparencies"
+        ],
+        "correct": 0,
+        "passage": ""
+      },
+      {
+        "text": "Classroom aid activity: Role cards.",
+        "options": [
+          "A. Draft and redraft",
+          "B. Mingle to complete a survey",
+          "C. Learn the meaning of new vocabulary",
+          "D. Guess how a conversation will continue",
+          "E. Less-controlled speaking practice",
+          "F. Show pictures on transparencies"
+        ],
+        "correct": 4,
+        "passage": ""
+      },
+      {
+        "text": "Classroom aid activity: Cassette recorder.",
+        "options": [
+          "A. Draft and redraft",
+          "B. Mingle to complete a survey",
+          "C. Learn the meaning of new vocabulary",
+          "D. Guess how a conversation will continue",
+          "E. Less-controlled speaking practice",
+          "F. Show pictures on transparencies"
+        ],
+        "correct": 3,
+        "passage": ""
+      },
+      {
+        "text": "Classroom aid activity: Flashcards.",
+        "options": [
+          "A. Draft and redraft",
+          "B. Mingle to complete a survey",
+          "C. Learn the meaning of new vocabulary",
+          "D. Guess how a conversation will continue",
+          "E. Less-controlled speaking practice",
+          "F. Show pictures on transparencies"
         ],
         "correct": 2,
         "passage": ""
