@@ -10398,4 +10398,4 @@ server.listen(PORT, () => {
 startTournamentScheduler();
 startReminderScheduler();
 startEngagementScheduler();
-startPlatformBot();\n
+startPlatformBot();
