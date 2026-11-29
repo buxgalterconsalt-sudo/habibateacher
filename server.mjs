@@ -1473,7 +1473,7 @@ function importInteractiveTktModuleTwoTests() {
 importInteractiveTktModuleTwoTests();
 
 function importAdditionalTktPracticeTests() {
-  const migrationKey = "tkt_additional_practice_tests_2026_11_v4";
+  const migrationKey = "tkt_additional_practice_tests_2026_11_v5";
   if (metaGet(migrationKey, "") === "1") return;
   const quizzes = JSON.parse(fs.readFileSync(path.join(__dirname, "seed-data", "tkt-practice-tests.json"), "utf8"));
   const insertLesson = db.prepare(`INSERT INTO lessons
@@ -1498,13 +1498,21 @@ function importAdditionalTktPracticeTests() {
       const lesson = insertLesson.run(course.id, quiz.title, `Manba: ${quiz.source}`, Number(quiz.duration_min) || 20, position, quiz.questions.length, quiz.questions.length, nowISO());
       const lessonId = Number(lesson.lastInsertRowid);
       for (const question of quiz.questions) {
-        const options = Array.isArray(question.options) ? question.options.slice(0, 8) : [];
+        const options = Array.isArray(question.options) ? question.options.slice() : [];
+        let correctIndex = Number(question.correct);
+        // Keep a correct ninth option by dropping earlier distractors before fitting the platform's eight-option limit.
+        if (correctIndex >= 8) {
+          const dropCount = correctIndex - 7;
+          options.splice(0, dropCount);
+          correctIndex -= dropCount;
+        }
+        options.splice(8);
         const optionCount = options.filter((value) => String(value || "").trim()).length;
-        if (!String(question.text || "").trim() || optionCount < 2 || Number(question.correct) < 0 || Number(question.correct) >= optionCount) {
+        if (!String(question.text || "").trim() || optionCount < 2 || correctIndex < 0 || correctIndex >= optionCount) {
           throw new Error(`Invalid TKT practice question in ${quiz.title}`);
         }
         while (options.length < 8) options.push("");
-        insertQuestion.run(lessonId, question.text, options[0], options[1], options[2], options[3], Number(question.correct) + 1, question.passage || "", options[4], options[5], options[6], options[7], optionCount);
+        insertQuestion.run(lessonId, question.text, options[0], options[1], options[2], options[3], correctIndex + 1, question.passage || "", options[4], options[5], options[6], options[7], optionCount);
       }
     }
     // The earlier generic Module 3 set used distractors as correct answers in places.
