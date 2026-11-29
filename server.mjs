@@ -1457,7 +1457,7 @@ function importInteractiveTktModuleTwoTests() {
 importInteractiveTktModuleTwoTests();
 
 function importAdditionalTktPracticeTests() {
-  const migrationKey = "tkt_additional_practice_tests_2026_11_v7";
+  const migrationKey = "tkt_additional_practice_tests_2026_11_v8";
   if (metaGet(migrationKey, "") === "1") return;
   const quizzes = JSON.parse(fs.readFileSync(path.join(__dirname, "seed-data", "tkt-practice-tests.json"), "utf8"));
   const insertLesson = db.prepare(`INSERT INTO lessons
