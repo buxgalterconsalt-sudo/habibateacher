@@ -321,22 +321,6 @@ function isIntroVideoLesson(lessonId) {
   return Number(priorVideos && priorVideos.n) < 1;
 }
 
-function hasDeviceLimitReached(userId, req) {
-  const now = Date.now();
-  const cutoff = new Date(now - 3 * 24 * 60 * 60 * 1000).toISOString();
-  db.prepare("DELETE FROM device_sessions WHERE last_seen <= ?").run(cutoff);
-  const currentToken = parseCookies(req).ht_device || "";
-  const current = currentToken
-    ? db.prepare("SELECT user_id FROM device_sessions WHERE token = ?").get(currentToken)
-    : null;
-  if (current && Number(current.user_id) === Number(userId)) {
-    db.prepare("UPDATE device_sessions SET last_seen = ? WHERE token = ?").run(nowISO(), currentToken);
-    return false;
-  }
-  const activeDevices = Number(db.prepare("SELECT COUNT(*) AS n FROM device_sessions WHERE user_id = ?").get(userId)?.n || 0);
-  return activeDevices >= 2;
-}
-
 const TEST_PASS_PERCENT = 80;
 const ATTESTATION_TEST_PASS_PERCENT = 60;
 const TKT_TEST_PASS_PERCENT = 45;
@@ -6620,7 +6604,6 @@ const server = http.createServer(async (req, res) => {
   const userRow = findUserByPhone(phone, "id, is_blocked");
   if (!userRow) return redirect(res, "/login?err=notfound");
   if (Number(userRow.is_blocked)) return redirect(res, "/login?err=blocked");
-  if (hasDeviceLimitReached(userRow.id, req)) return redirect(res, `${back}&err=device`);
   clearFailures(clientIp(req));
   createUserSession(res, userRow.id, req);
   createDeviceSession(res, userRow.id, req);
@@ -6691,7 +6674,6 @@ const server = http.createServer(async (req, res) => {
   ${err === "phone" ? alertBox("+998 dan keyin telefon raqamining 9 ta raqamini kiriting.", "error") : ""}
   ${err === "notfound" ? alertBox("Bu raqam ro'yxatdan o'tmagan.", "error") : ""}
   ${err === "blocked" ? alertBox("Akkauntga kirish vaqtincha cheklangan. Administrator bilan bog'laning.", "error") : ""}
-  ${err === "device" ? alertBox("Bu akkaunt ikki qurilmada faol. Uchinchi qurilmada kirish uchun avval qurilmalardan biridan chiqing.", "error") : ""}
   ${err === "notelegram" ? alertBox("Bu akkauntga Telegram bog'lanmagan. Parol bilan kiring.", "error") : ""}
   ${err === "startbot" ? alertBox("Avval Telegram botga /start yozing. Shundan keyin kirish kodi shu botga keladi.", "error") : ""}
   ${err === "sendcode" ? alertBox("Telegram bot kirish kodini yubora olmadi. Telegram akkauntingizda botni ochib /start bosing yoki parol bilan kiring.", "error") : ""}
@@ -6790,7 +6772,6 @@ const server = http.createServer(async (req, res) => {
   ${err === "wrong" ? alertBox("Kod noto'g'ri. Qayta urinib ko'ring.", "error") : ""}
   ${err === "expired" ? alertBox("Kod muddati tugagan. Qayta yuboring.", "error") : ""}
   ${err === "blocked" ? alertBox("Juda ko'p urinish. Yangi kod oling.", "error") : ""}
-  ${err === "device" ? alertBox("Bu akkaunt ikki qurilmada faol. Uchinchi qurilmada kirish uchun avval qurilmalardan biridan chiqing.", "error") : ""}
   <form method="post" action="/login/verify" class="login-form">
   <input type="hidden" name="phone" value="${h(phoneRaw)}">
   ${nextHidden}
@@ -6861,10 +6842,6 @@ const server = http.createServer(async (req, res) => {
   );
   send(res, 401, layout({ title: "Kirish", body }));
   return;
-  }
-
-  if (hasDeviceLimitReached(row.id, req)) {
-    return redirect(res, `/login?pw=1&err=device&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
   }
 
   db.prepare("UPDATE users SET password_failures = 0 WHERE id = ?").run(row.id);
