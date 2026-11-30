@@ -1259,6 +1259,65 @@ function seedPreparedTests() {
 
 seedPreparedTests();
 
+function seedGrammarProDuelBank() {
+  const migrationKey = "grammarpro_duel_358_v1";
+  if (metaGet(migrationKey, "") === "1") return;
+  const bank = JSON.parse(fs.readFileSync(path.join(__dirname, "seed-data", "grammarpro-duel-358.json"), "utf8"));
+  const questions = Array.isArray(bank.questions) ? bank.questions : [];
+  if (!questions.length) throw new Error("Grammar Pro duel savollari topilmadi");
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const courseTitle = "Grammar Pro · Duel savollari";
+    let course = db.prepare("SELECT * FROM courses WHERE title = ? ORDER BY id LIMIT 1").get(courseTitle);
+    if (!course) {
+      const created = db.prepare(`INSERT INTO courses
+        (title, description, category, is_published, created_at)
+        VALUES (?, ?, 'duel_only', 0, ?)`)
+        .run(courseTitle, "Faqat duel rejimi uchun: Grammar Pro kitobining 358-betidan boshlangan testlar.", nowISO());
+      course = db.prepare("SELECT * FROM courses WHERE id = ?").get(Number(created.lastInsertRowid));
+    }
+    db.prepare("UPDATE courses SET category = 'duel_only', is_published = 0 WHERE id = ?").run(course.id);
+
+    const lessonTitle = "Grammar Pro · 358-betdan duel";
+    let lesson = db.prepare("SELECT * FROM lessons WHERE course_id = ? AND title = ? ORDER BY id LIMIT 1")
+      .get(course.id, lessonTitle);
+    if (!lesson) {
+      const created = db.prepare(`INSERT INTO lessons
+        (course_id, title, type, content, duration_min, position, price, is_pro, max_score, question_count, created_at)
+        VALUES (?, ?, 'test', '', 90, 1, 0, 0, ?, ?, ?)`)
+        .run(course.id, lessonTitle, questions.length, questions.length, nowISO());
+      lesson = db.prepare("SELECT * FROM lessons WHERE id = ?").get(Number(created.lastInsertRowid));
+    }
+
+    const existing = Number(db.prepare("SELECT COUNT(*) AS n FROM questions WHERE lesson_id = ?").get(lesson.id).n || 0);
+    if (existing > questions.length) throw new Error("Duel savollar bazasida kutilmagan ortiqcha savollar bor");
+    const insertQuestion = db.prepare(`INSERT INTO questions
+      (lesson_id, text, o1, o2, o3, o4, correct, passage, o5, o6, o7, o8, option_count)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', ?)`);
+    for (const question of questions.slice(existing)) {
+      const options = Array.isArray(question.options) ? question.options : [];
+      const optionCount = options.length;
+      const correct = "ABCDE".indexOf(String(question.answer || "").toUpperCase()) + 1;
+      if (!question.q || ![3, 5].includes(optionCount) || correct < 1 || correct > optionCount || options.some((option) => !String(option || "").trim())) {
+        throw new Error(`Duel savoli xato: Test ${question.test}, savol ${question.number}`);
+      }
+      insertQuestion.run(lesson.id, question.q, options[0], options[1], options[2], options[3] || "", correct,
+        question.passage || "", options[4] || "", optionCount);
+    }
+    db.prepare("UPDATE lessons SET question_count = ?, max_score = ?, type = 'test' WHERE id = ?")
+      .run(questions.length, questions.length, lesson.id);
+    metaSet(migrationKey, "1");
+    db.exec("COMMIT");
+    if (existing < questions.length) console.log(`[seed] Added ${questions.length - existing} Grammar Pro duel questions from printed page 358 onward`);
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+seedGrammarProDuelBank();
+
 function clearTktTestsForModuleRefresh() {
   const migrationKey = "tkt_tests_cleared_2026_11_v1";
   if (metaGet(migrationKey, "") === "1") return;
@@ -3129,7 +3188,7 @@ async function notifyTournamentMatchPlayers(tournamentId, round, matchId = null,
   const opponent = `${h(String(opponentName || "?").trim().split(/\s+/)[0])}${opponentUsername ? ` (@${h(opponentUsername)})` : ""}`;
   await sendUserMessage(
   playerId,
-  `${phase === "reminder" ? "⏳ <b>Duelga 5 daqiqa qoldi!</b>" : phase === "started" ? "🔔 <b>Duel boshlandi!</b>" : `🏆 <b>${label} juftligi tayyor</b>`}\n${phase === "started" ? "30 daqiqa ichida kiring." : ""}\nRaqibingiz: <b>${opponent}</b>\n15 ta aralash savol. Har savolga 60 soniya.`,
+  `${phase === "reminder" ? "⏳ <b>Duelga 5 daqiqa qoldi!</b>" : phase === "started" ? "🔔 <b>Duel boshlandi!</b>" : `🏆 <b>${label} juftligi tayyor</b>`}\n${phase === "started" ? "30 daqiqa ichida kiring." : ""}\nRaqibingiz: <b>${opponent}</b>\nGrammar Pro kitobining 358-betidan 15 ta savol. Har savolga 60 soniya.`,
   `/duel/tournament/match/${match.id}`
   );
   }
@@ -3215,12 +3274,12 @@ async function handleDuelInlineQuery(inlineQuery) {
       const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(code)}`;
       const questionCount = Math.min(10, Number(duel.total_questions) || 10);
       const creatorLabel = duelPlayerLabel(duel.creator_id);
-      const inviteText = `⚔️ <b>${creatorLabel}</b> sizni Habiba Teacher'da duelga chaqiryapti!\n\n📚 Test: <b>${h(duel.lesson_title || "Aralash test")}</b>\n🔢 Savollar: ${questionCount}\n\nTaklifni qabul qilish uchun brauzerda oching.`;
+      const inviteText = `⚔️ <b>${creatorLabel}</b> sizni Habiba Teacher'da duelga chaqiryapti!\n\n📚 Test: <b>${h(duel.lesson_title || "Grammar Pro · 358-betdan")}</b>\n🔢 Savollar: ${questionCount}\n\nTaklifni qabul qilish uchun brauzerda oching.`;
       results.push({
         type: "article",
         id: `duel_${code}`,
         title: `${String(duel.creator_name || "O'quvchi").trim().split(/\s+/)[0]}${creator.telegram_username ? ` (@${creator.telegram_username})` : ""} sizni duelga chaqiryapti`,
-        description: `${duel.lesson_title || "Aralash test"} · ${questionCount} ta savol`,
+        description: `${duel.lesson_title || "Grammar Pro · 358-betdan"} · ${questionCount} ta savol`,
         input_message_content: {
           message_text: inviteText,
           parse_mode: "HTML",
@@ -3665,7 +3724,7 @@ function duelRoomPage(duel, user) {
   return `<section class="page-hero center duel-accept-hero">
     <span class="eyebrow">Duel taklifi</span>
     <h1>${h(duel.creator_name || "Do'stingiz")} sizni duelga chaqiryapti</h1>
-    <p class="lead">${h(duel.lesson_title || "Aralash test")} · ${Math.min(10, Number(duel.total_questions) || 10)} ta savol</p>
+    <p class="lead">${h(duel.lesson_title || "Grammar Pro · 358-betdan")} · ${Math.min(10, Number(duel.total_questions) || 10)} ta savol</p>
     <form method="post" action="/duel/${h(duel.code)}/accept"><button class="btn btn-primary btn-lg" type="submit">Taklifni qabul qilish</button></form>
   </section>`;
   }
@@ -3785,7 +3844,7 @@ function tournamentTest() {
   return db
 .prepare(
   `SELECT l.id FROM lessons l JOIN courses c ON c.id = l.course_id
-  WHERE l.type = 'test' AND l.price = 0 AND c.is_published = 1
+  WHERE l.type = 'test' AND l.price = 0 AND c.category = 'duel_only'
   AND (SELECT COUNT(*) FROM questions q WHERE q.lesson_id = l.id) > 0
   ORDER BY l.id LIMIT 1`
   )
@@ -3805,15 +3864,63 @@ function tournamentQuestions(tournamentId) {
 
 function prepareTournamentQuestions(tournamentId) {
   db.prepare("DELETE FROM tournament_questions WHERE tournament_id = ?").run(tournamentId);
+  const source = tournamentTest();
+  if (!source) return 0;
+  db.prepare("UPDATE tournaments SET test_id = ? WHERE id = ?").run(source.id, tournamentId);
   const picked = db
-    .prepare("SELECT id FROM questions ORDER BY RANDOM() LIMIT ?")
-    .all(TOURNAMENT_QUESTIONS);
+    .prepare("SELECT id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT ?")
+    .all(source.id, TOURNAMENT_QUESTIONS);
   const insert = db.prepare(
     "INSERT OR IGNORE INTO tournament_questions (tournament_id, question_id, position) VALUES (?, ?, ?)"
   );
   picked.forEach((q, i) => insert.run(tournamentId, q.id, i + 1));
   return picked.length;
 }
+
+function migrateUnstartedDuelPools() {
+  const migrationKey = "duel_grammarpro_only_v1";
+  if (metaGet(migrationKey, "") === "1") return;
+  const source = tournamentTest();
+  if (!source) return;
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const waitingDuels = db.prepare("SELECT id FROM duels WHERE status = 'waiting' AND opponent_id IS NULL").all();
+    const insertDuelQuestion = db.prepare(
+      "INSERT INTO duel_questions (duel_id, question_id, position) VALUES (?, ?, ?)"
+    );
+    for (const duel of waitingDuels) {
+      const picked = db.prepare("SELECT id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT 10").all(source.id);
+      db.prepare("DELETE FROM duel_questions WHERE duel_id = ?").run(duel.id);
+      picked.forEach((question, index) => insertDuelQuestion.run(duel.id, question.id, index + 1));
+      db.prepare("UPDATE duels SET lesson_id = ?, title = ? WHERE id = ?")
+        .run(source.id, "Grammar Pro · 358-betdan · 10 savol", duel.id);
+    }
+
+    const untouchedTournaments = db.prepare(`SELECT t.id FROM tournaments t
+      WHERE t.status IN ('open', 'live')
+        AND NOT EXISTS (
+          SELECT 1 FROM tournament_matches tm
+          JOIN tournament_starts ts ON ts.match_id = tm.id
+          WHERE tm.tournament_id = t.id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM tournament_matches tm
+          WHERE tm.tournament_id = t.id AND (tm.s1 IS NOT NULL OR tm.s2 IS NOT NULL)
+        )`).all();
+    for (const tournament of untouchedTournaments) prepareTournamentQuestions(tournament.id);
+    metaSet(migrationKey, "1");
+    db.exec("COMMIT");
+    if (waitingDuels.length || untouchedTournaments.length) {
+      console.log(`[migration] Isolated ${waitingDuels.length} waiting duels and ${untouchedTournaments.length} unstarted tournaments to the Grammar Pro bank`);
+    }
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+migrateUnstartedDuelPools();
 
 function ensureOpenTournament() {
   const day = todayKey();
@@ -4139,7 +4246,7 @@ function tournamentPage(tournament, user, admin, groups = []) {
   const joined = user && entries.some((e) => e.user_id === user.id);
   const hasScores = matches.some((m) => m.s1 != null || m.s2 != null);
   const lateOpen = tournament.status === "open" || (tournament.status === "live" && !hasScores);
-  const testLabel = `Aralash test · ${TOURNAMENT_QUESTIONS} savol`;
+  const testLabel = `Grammar Pro · 358-betdan · ${TOURNAMENT_QUESTIONS} savol`;
   const rounds = tournament.status === "open" ? 0: Math.log2(tournament.size);
   const champion = matches.find((m) => m.round === rounds && m.winner);
 
@@ -4231,7 +4338,7 @@ function tournamentPage(tournament, user, admin, groups = []) {
   ? `${bracketPreview(nextPowerOfTwo(Math.max(32, entries.length)))}<p class="muted small center">Barcha ro'yxatdan o'tgan a'zolar avtomatik qo'shiladi. Turnir 09:00 da boshlanadi.</p>`
 : `<div class="bracket-scroll"><div class="bracket">${columns.join("")}</div></div>`
   }
-  <p class="muted small center" style="margin-top:16px">Har bir match ${TOURNAMENT_QUESTIONS} ta aralash savol. Har savolga 60 soniya. ko'proq to'g'ri javob, teng bo'lsa tezroq o'yinchi yutadi.</p>
+  <p class="muted small center" style="margin-top:16px">Har bir match Grammar Pro kitobining 358-betidan boshlangan testlardan ${TOURNAMENT_QUESTIONS} ta savol oladi. Har savolga 60 soniya. Ko'proq to'g'ri javob bergan, teng bo'lsa tezroq o'yinchi yutadi.</p>
   </div>
   </section>`;
 }
@@ -4357,7 +4464,7 @@ async function sendTournamentSchedule(tournament) {
   const schedule = times.map((time, i) => `${time}   ${tournamentRoundName(tournament.size, i + 1)}`).join("\n");
   const text = `<b>Bugungi duel kubogi</b>
 ${h(tournament.day)}
-Aralash test · ${TOURNAMENT_QUESTIONS} savol
+Grammar Pro · 358-betdan · ${TOURNAMENT_QUESTIONS} savol
 ${entries.length} ishtirokchi
 
  <b>Kun jadvali</b>
@@ -5040,7 +5147,9 @@ function duelDashboardPage(user, error = "") {
   </section>`;
   }
 
-  const poolCount = db.prepare("SELECT COUNT(*) AS n FROM questions").get().n;
+  const poolCount = Number(db.prepare(`SELECT COUNT(*) AS n FROM questions q
+    JOIN lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
+    WHERE c.category = 'duel_only'`).get().n || 0);
   const botReady = !!(config.telegramBotToken && config.telegramBotUsername);
 
   const rows = db
@@ -5113,14 +5222,14 @@ function duelDashboardPage(user, error = "") {
   </section>
   <section class="section tight">
   <div class="wrap">
-  ${error === "test" ? alertBox("Duel uchun test savollari topilmadi. Avval kursga savol qo'shing.", "error") : ""}
+  ${error === "test" ? alertBox("Grammar Pro duel savollari topilmadi. Keyinroq qayta urinib ko'ring.", "error") : ""}
   <div class="duel-actions">
   <div class="card duel-create">
   <h2>Yangi duel</h2>
-  <p class="muted small">${poolCount ? `${Math.min(10, poolCount)} ta aralash savol. Duel yaratilgach Telegram'da raqibni tanlaysiz.` : "Duel yaratish uchun bazada test savollari bo'lishi kerak. Admin panelida test savollarini qo'shing."}</p>
+  <p class="muted small">${poolCount ? `Grammar Pro kitobining 358-betidan boshlangan testlardan ${Math.min(10, poolCount)} ta savol. Duel yaratilgach Telegram'da raqibni tanlaysiz.` : "Duel uchun Grammar Pro kitobining 358-betidan boshlangan savollar yuklanmagan."}</p>
   <form method="post" action="/duel/create" class="form">
-  <div class="field"><div class="duel-pool">Savollar bazasi: <b>${poolCount}</b> ta · duelda <b>${Math.min(10, poolCount)}</b> ta</div></div>
-  <button class="btn btn-primary" type="submit" ${poolCount ? "": "disabled title=\"Duel uchun avval test savollari qo'shilishi kerak\""}>${poolCount ? "Duel yaratish va Telegramga o'tish &#9876;" : "Test savollari kiritilmagan"}</button>
+  <div class="field"><div class="duel-pool">Grammar Pro duel savollari: <b>${poolCount}</b> ta · duelda <b>${Math.min(10, poolCount)}</b> ta</div></div>
+  <button class="btn btn-primary" type="submit" ${poolCount ? "": "disabled title=\"Duel uchun Grammar Pro savollari yuklanmagan\""}>${poolCount ? "Duel yaratish va Telegramga o'tish &#9876;" : "Duel savollari yuklanmagan"}</button>
   </form>
   ${!botReady ? `<p class="muted small duel-bot-note">Botdan yuborish uchun Railway'da <code>TELEGRAM_BOT_TOKEN</code> va <code>TELEGRAM_BOT_USERNAME</code> sozlanishi kerak. Hozircha Telegram ulashish oynasi ochiladi.</p>` : ""}
   </div>
@@ -7141,7 +7250,10 @@ const server = http.createServer(async (req, res) => {
 
   if (p === "/duel/create" && method === "POST") {
   if (!user) return redirect(res, "/login?next=/duel");
-  const picked = db.prepare("SELECT id, lesson_id FROM questions ORDER BY RANDOM() LIMIT 10").all();
+  const source = tournamentTest();
+  const picked = source
+    ? db.prepare("SELECT id, lesson_id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT 10").all(source.id)
+    : [];
   if (!picked.length) {
     redirect(res, "/duel?err=test");
     return;
@@ -7153,7 +7265,7 @@ const server = http.createServer(async (req, res) => {
     .prepare(
       "INSERT INTO duels (code, lesson_id, creator_id, status, created_at, title) VALUES (?, ?, ?, 'waiting', ?, ?)"
     )
-    .run(code, lessonId, user.id, nowISO(), "Aralash test · 10 savol");
+    .run(code, lessonId, user.id, nowISO(), "Grammar Pro · 358-betdan · 10 savol");
   const duelId = Number(info.lastInsertRowid);
   const insertQ = db.prepare(
     "INSERT OR IGNORE INTO duel_questions (duel_id, question_id, position) VALUES (?, ?, ?)"
@@ -7185,7 +7297,7 @@ const server = http.createServer(async (req, res) => {
   for (const playerId of [duel.creator_id, user.id]) {
   sendUserMessage(
   playerId,
-  `—  <b>Duel boshlandi</b>\nTest: ${h(duel.lesson_title)}\nKod: <b>${duel.code}</b>\n10 ta aralash savol. Har savolga 60 soniya.`,
+  `—  <b>Duel boshlandi</b>\nTest: ${h(duel.lesson_title)}\nKod: <b>${duel.code}</b>\nGrammar Pro kitobidan 10 ta savol. Har savolga 60 soniya.`,
   `/duel/${duel.code}`,
   "Duelni ochish"
   ).catch(() => {});
@@ -7619,6 +7731,8 @@ const server = http.createServer(async (req, res) => {
   if (testMatch && (method === "GET" || method === "POST")) {
   const lesson = db.prepare("SELECT * FROM lessons WHERE id = ?").get(Number(testMatch[1]));
   if (!lesson || lesson.type !== "test") return notFound(res, user, admin);
+  const lessonCourse = db.prepare("SELECT category FROM courses WHERE id = ?").get(lesson.course_id);
+  if (lessonCourse?.category === "duel_only" && !admin) return notFound(res, user, admin);
   if (user && !admin) {
     const sequence = dashboardTestSequence(user.id);
     const currentIndex = sequence.tests.findIndex((item) => Number(item.id) === Number(lesson.id));
