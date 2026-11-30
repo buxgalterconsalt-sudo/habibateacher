@@ -5141,7 +5141,7 @@ function duelDashboardPage(user, error = "") {
   <div class="wrap">
   <span class="eyebrow">1 vs 1</span>
   <h1>Duel   kim kuchli?</h1>
-  <p class="lead">Do'stingiz bilan bir testda kuch sinashing. Kod yarating, do'stingiz qo'shilsin va eng ko'p to'g'ri javob bergan yutsin.</p>
+  <p class="lead">Grammar Pro kitobining 358-betidan boshlangan testlardan savollar chiqadi. Kod yarating, do'stingizni chaqiring va duelda kuch sinashing.</p>
   <div class="actions"><a class="btn btn-primary" href="/login?next=/duel">Kirish</a><a class="btn btn-ghost" href="/register?next=/duel">Ro'yxatdan o'tish</a></div>
   </div>
   </section>`;
