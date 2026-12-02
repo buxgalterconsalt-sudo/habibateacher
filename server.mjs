@@ -1624,6 +1624,16 @@ function importTktModuleTwoTelegramQuiz() {
 
 importTktModuleTwoTelegramQuiz();
 
+// Keep every TKT test's actual title limited to its module name.
+db.prepare(`UPDATE lessons
+  SET title = (SELECT c.title FROM courses c WHERE c.id = lessons.course_id)
+  WHERE type = 'test'
+    AND course_id IN (
+      SELECT id FROM courses
+      WHERE category = 'tkt' AND title IN ('TKT MODULE 1', 'TKT MODULE 2', 'TKT MODULE 3')
+    )
+    AND title <> (SELECT c.title FROM courses c WHERE c.id = lessons.course_id)`).run();
+
 function replaceToifaTestBank() {
   const migrationKey = "toifa_test_bank_replaced_2026_11";
   if (metaGet(migrationKey, "") === "1") return;
@@ -2882,14 +2892,15 @@ function moduleHref(lesson) {
 function testCard(test, owned = false, locked = false, unlockTestId = 0) {
   const isSourcePdf = test.type === "pdf";
   const isPro = Number(test.price) > 0;
+  const cardTitle = /^TKT MODULE [123]$/i.test(String(test.course_title || "")) ? test.course_title : test.title;
   const count = Number(test.question_count) || Number(test.qcount) || 0;
   const score = Number(test.max_score) || 0;
   const priceLabel = isSourcePdf ? "Asl testni ochish": owned ? "Ochilgan": isPro ? `${formatSum(test.price)} so'm`: "Bepul";
   const targetId = locked && unlockTestId ? Number(unlockTestId) : Number(test.id);
   const href = isSourcePdf ? `/lesson/${targetId}` : `/test/${targetId}`;
-  return `<a class="test-card ${isPro ? "pro": "free"}${locked ? " test-locked" : ""}" href="${href}"${locked ? ` aria-label="${h(test.title)} yopiq. Avval oldingi testni bajaring."` : ""}>
+  return `<a class="test-card ${isPro ? "pro": "free"}${locked ? " test-locked" : ""}" href="${href}"${locked ? ` aria-label="${h(cardTitle)} yopiq. Avval oldingi testni bajaring."` : ""}>
   <span class="test-flag">${locked ? "🔒" : isSourcePdf ? "PDF" : isPro ? "PRO": "FREE"}</span>
-  <h3>${h(test.title)}</h3>
+  <h3>${h(cardTitle)}</h3>
   <div class="test-params">
   ${isSourcePdf ? `<div><span>Test ko'rinishi:</span><b>Asl hujjat</b></div><div><span>Fayl hajmi:</span><b>${formatSize(test.file_size)}</b></div>` : `
   <div><span>Ajratilgan vaqt:</span><b>${formatDuration(test.duration_min)}</b></div>
