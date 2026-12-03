@@ -301,8 +301,24 @@ function isPlanAvailable(plan) {
   return Number.isFinite(plan.price) && plan.price > 0;
 }
 
-function publicRankName(id) {
-  return "Ishtirokchi #" + Number(id);
+function publicRankName({ name, surname, father_name }) {
+  const clean = (value) => String(value || "").trim().replace(/\s+/gu, " ");
+  const full = clean(name);
+  if (!full) return "—";
+  const family = clean(surname);
+  const parent = clean(father_name);
+  if (family && parent) {
+    const suffix = " " + family + " " + parent;
+    if (full.toLowerCase().endsWith(suffix.toLowerCase())) {
+      const given = full.slice(0, -suffix.length).trim();
+      if (given) return given;
+    }
+  }
+  // Older accounts may only have a combined name. Never expose the rest of that string.
+  const prefix = family + " ";
+  const withoutFamily = family && full.toLowerCase().startsWith(prefix.toLowerCase()) ? full.slice(prefix.length) : full;
+  const first = withoutFamily.split(" ")[0];
+  return first && first.toLowerCase() !== family.toLowerCase() && first.toLowerCase() !== parent.toLowerCase() && /\p{L}/u.test(first) ? first : "—";
 }
 
 function hasPlanAccess(userId) {
@@ -3530,7 +3546,7 @@ function testResultStats(lessonId, category = "") {
   const buckets = ranges.map((b) => ({...b, count: rows.filter((r) => r.score >= b.min && r.score <= b.max).length }));
   const top = db
 .prepare(
-  `SELECT u.id, u.name, p.score
+  `SELECT u.id, u.name, u.surname, u.father_name, p.score
   FROM progress p JOIN users u ON u.id = p.user_id
   WHERE p.lesson_id = ? AND p.score IS NOT NULL
   ORDER BY p.score DESC, p.completed_at ASC LIMIT 10`
@@ -3614,7 +3630,7 @@ function testLanding(lesson, { user, admin, owned }) {
   const shown = maxScore > 0 ? `${Math.round((r.score / 100) * maxScore)} / ${maxScore}`: `${r.score}%`;
   return `<div class="top-row${user && user.id === r.id ? " me": ""}">
   <span class="top-rank${i < 3 ? " top": ""}">${i + 1}</span>
-  <b>${h(user?.id === r.id ? "Siz" : publicRankName(i + 1))}</b>
+  <b>${h(publicRankName(r))}</b>
   <span class="top-score">${shown}</span>
   </div>`;
   })
@@ -7244,7 +7260,7 @@ const server = http.createServer(async (req, res) => {
   if (p === "/leaderboard" && method === "GET") {
   const rows = db
 .prepare(
-  `SELECT u.id, u.name,
+  `SELECT u.id, u.name, u.surname, u.father_name,
   (SELECT COUNT(*) FROM progress p WHERE p.user_id = u.id) AS done,
   COALESCE((SELECT ROUND(AVG(p.score)) FROM progress p WHERE p.user_id = u.id AND p.score IS NOT NULL), 0) AS avg
   FROM users u ORDER BY done DESC, avg DESC, u.id ASC LIMIT 50`
@@ -7256,7 +7272,7 @@ const server = http.createServer(async (req, res) => {
 .map(
   (u, i) => `<tr>
   <td><span class="rank${i < 3 ? " rank-top": ""}">${i + 1}</span></td>
-  <td><b>${h(user?.id === u.id ? "Siz" : publicRankName(i + 1))}</b></td>
+  <td><b>${h(publicRankName(u))}</b></td>
   <td>${u.done}</td>
   <td>${u.avg ? u.avg + "%": " "}</td>
   </tr>`
