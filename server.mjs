@@ -5262,7 +5262,7 @@ function duelDashboardPage(user, error = "") {
   <div class="wrap">
   <span class="eyebrow">1 vs 1</span>
   <h1>Duel   kim kuchli?</h1>
-  <p class="lead">Test tanlang, kod yarating va do'stingizni chaqiring. Eng ko'p to'g'ri javob bergan   g'olib.</p>
+  <p class="lead">Duel yarating va do'stingizni kod orqali chaqiring. Eng ko'p to'g'ri javob bergan   g'olib.</p>
   </div>
   </section>
   <section class="section tight">
@@ -7671,14 +7671,10 @@ const server = http.createServer(async (req, res) => {
   opponentPlay.elapsed_ms / 1000
   )}s)`
   ).catch(() => {});
-  const verdictFor = (own, other) =>
-  own.correct > other.correct
-  ? "G'alaba!"
-  : own.correct < other.correct
-  ? "Mag'lubiyat"
-  : own.elapsed_ms <= other.elapsed_ms
-  ? "G'alaba!"
-  : "Mag'lubiyat";
+  const verdictFor = (own, other) => {
+    const comparison = (own.correct - other.correct) || (other.elapsed_ms - own.elapsed_ms);
+    return comparison > 0 ? "G'alaba!" : comparison < 0 ? "Mag'lubiyat" : "Durang!";
+  };
   for (const [playerId, own, other] of [
   [duel.creator_id, creatorPlay, opponentPlay],
   [duel.opponent_id, opponentPlay, creatorPlay]
