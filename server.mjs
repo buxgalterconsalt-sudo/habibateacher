@@ -3873,19 +3873,24 @@ function todayKey() {
   return new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-function tournamentTest() {
-  return db
-.prepare(
-  `SELECT l.id FROM lessons l JOIN courses c ON c.id = l.course_id
-  WHERE l.type = 'test' AND l.price = 0 AND c.category = 'duel_only'
-  AND (SELECT COUNT(*) FROM questions q WHERE q.lesson_id = l.id) > 0
-  ORDER BY l.id LIMIT 1`
-  )
-.get();
-}
-
 const TOURNAMENT_CAP = 128;
 const TOURNAMENT_QUESTIONS = 15;
+const DUEL_NON_READING = `TRIM(COALESCE(q.passage, ''), CHAR(9) || CHAR(10) || CHAR(13) || ' ') = ''`;
+
+function tournamentTest() {
+  return db.prepare(`SELECT l.id, COUNT(q.id) AS pool_count
+    FROM lessons l JOIN courses c ON c.id = l.course_id JOIN questions q ON q.lesson_id = l.id
+    WHERE l.type = 'test' AND l.price = 0 AND c.category = 'duel_only' AND c.title = 'Duel testlari'
+      AND l.title = 'Duel uchun tanlangan betlar' AND TRIM(COALESCE(l.content, '')) = ''
+      AND ${DUEL_NON_READING}
+    GROUP BY l.id ORDER BY pool_count DESC, l.id LIMIT 1`).get();
+}
+
+function pickDuelQuestions(source) {
+  if (!source || Number(source.pool_count) < TOURNAMENT_QUESTIONS) return [];
+  return db.prepare(`SELECT q.id, q.lesson_id FROM questions q WHERE q.lesson_id = ?
+    AND ${DUEL_NON_READING} ORDER BY RANDOM() LIMIT ?`).all(source.id, TOURNAMENT_QUESTIONS);
+}
 
 function tournamentQuestions(tournamentId) {
   return db
@@ -3896,13 +3901,11 @@ function tournamentQuestions(tournamentId) {
 }
 
 function prepareTournamentQuestions(tournamentId) {
-  db.prepare("DELETE FROM tournament_questions WHERE tournament_id = ?").run(tournamentId);
   const source = tournamentTest();
-  if (!source) return 0;
+  const picked = pickDuelQuestions(source);
+  if (picked.length !== TOURNAMENT_QUESTIONS) return 0;
+  db.prepare("DELETE FROM tournament_questions WHERE tournament_id = ?").run(tournamentId);
   db.prepare("UPDATE tournaments SET test_id = ? WHERE id = ?").run(source.id, tournamentId);
-  const picked = db
-    .prepare("SELECT id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT ?")
-    .all(source.id, TOURNAMENT_QUESTIONS);
   const insert = db.prepare(
     "INSERT OR IGNORE INTO tournament_questions (tournament_id, question_id, position) VALUES (?, ?, ?)"
   );
@@ -3911,19 +3914,22 @@ function prepareTournamentQuestions(tournamentId) {
 }
 
 function migrateUnstartedDuelPools() {
-  const migrationKey = "duel_grammarpro_only_15_questions_v2";
+  const migrationKey = "duel_non_reading_pool_v1";
   if (metaGet(migrationKey, "") === "1") return;
   const source = tournamentTest();
-  if (!source) return;
+  if (!source || Number(source.pool_count) < TOURNAMENT_QUESTIONS) return;
 
   db.exec("BEGIN IMMEDIATE");
   try {
-    const waitingDuels = db.prepare("SELECT id FROM duels WHERE status = 'waiting' AND opponent_id IS NULL").all();
+    const waitingDuels = db.prepare(`SELECT d.id FROM duels d WHERE d.status IN ('waiting', 'active')
+      AND NOT EXISTS (SELECT 1 FROM duel_starts ds WHERE ds.duel_id = d.id)
+      AND NOT EXISTS (SELECT 1 FROM duel_plays dp WHERE dp.duel_id = d.id)`).all();
     const insertDuelQuestion = db.prepare(
       "INSERT INTO duel_questions (duel_id, question_id, position) VALUES (?, ?, ?)"
     );
     for (const duel of waitingDuels) {
-      const picked = db.prepare("SELECT id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT 15").all(source.id);
+      const picked = pickDuelQuestions(source);
+      if (picked.length !== TOURNAMENT_QUESTIONS) continue;
       db.prepare("DELETE FROM duel_questions WHERE duel_id = ?").run(duel.id);
       picked.forEach((question, index) => insertDuelQuestion.run(duel.id, question.id, index + 1));
       db.prepare("UPDATE duels SET lesson_id = ?, title = ? WHERE id = ?")
@@ -4372,7 +4378,7 @@ function tournamentPage(tournament, user, admin, groups = []) {
   ? `${bracketPreview(nextPowerOfTwo(Math.max(32, entries.length)))}<p class="muted small center">Barcha ro'yxatdan o'tgan a'zolar avtomatik qo'shiladi. Turnir 09:00 da boshlanadi.</p>`
 : `<div class="bracket-scroll"><div class="bracket">${columns.join("")}</div></div>`
   }
-  <p class="muted small center" style="margin-top:16px">Har bir match Kitobning tanlangan betlaridagi testlardan ${TOURNAMENT_QUESTIONS} ta savol oladi. Har savolga 60 soniya. Ko'proq to'g'ri javob bergan, teng bo'lsa tezroq o'yinchi yutadi.</p>
+  <p class="muted small center" style="margin-top:16px">Har bir o‘yinda Duel testlari bankidan ${TOURNAMENT_QUESTIONS} ta matnsiz savol ishlatiladi. Har savolga 60 soniya. Ko'proq to'g'ri javob bergan, teng bo'lsa tezroq o'yinchi yutadi.</p>
   </div>
   </section>`;
 }
@@ -5181,15 +5187,14 @@ function duelDashboardPage(user, error = "") {
   <div class="wrap">
   <span class="eyebrow">1 vs 1</span>
   <h1>Duel   kim kuchli?</h1>
-  <p class="lead">Har bir duelda maxsus bankdan tasodifiy 15 ta savol tanlanadi. Reading savoli tushsa, matni ham ko'rsatiladi. Kod yarating, do'stingizni chaqiring va duelda kuch sinashing.</p>
+  <p class="lead">Har bir duelda faqat Duel testlari bankidan 15 ta savol tasodifiy tanlanadi. Reading savollari kiritilmaydi. Kod yarating, do'stingizni chaqiring va duelda kuch sinashing.</p>
   <div class="actions"><a class="btn btn-primary" href="/login?next=/duel">Kirish</a><a class="btn btn-ghost" href="/register?next=/duel">Ro'yxatdan o'tish</a></div>
   </div>
   </section>`;
   }
 
-  const poolCount = Number(db.prepare(`SELECT COUNT(*) AS n FROM questions q
-    JOIN lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
-    WHERE c.category = 'duel_only'`).get().n || 0);
+  const poolCount = Number(tournamentTest()?.pool_count || 0);
+  const poolReady = poolCount >= TOURNAMENT_QUESTIONS;
   const botReady = !!(config.telegramBotToken && config.telegramBotUsername);
 
   const rows = db
@@ -5266,10 +5271,10 @@ function duelDashboardPage(user, error = "") {
   <div class="duel-actions">
   <div class="card duel-create">
   <h2>Yangi duel</h2>
-  <p class="muted small">${poolCount ? `Kitobning tanlangan betlaridan ${Math.min(15, poolCount)} ta savol. Duel yaratilgach Telegram'da raqibni tanlaysiz.` : "Duel savollari yuklanmagan."}</p>
+  <p class="muted small">${poolReady ? `Duel testlaridan ${TOURNAMENT_QUESTIONS} ta matnsiz savol tasodifiy tanlanadi. Raqibni Telegramda tanlaysiz.` : "Duel uchun kamida 15 ta matnsiz savol kerak."}</p>
   <form method="post" action="/duel/create" class="form">
-  <div class="field"><div class="duel-pool">Duel testlari: <b>${poolCount}</b> ta · duelda <b>${Math.min(15, poolCount)}</b> ta</div></div>
-  <button class="btn btn-primary" type="submit" ${poolCount ? "": "disabled title=\"Duel savollari yuklanmagan\""}>${poolCount ? "Duel yaratish va Telegramga o'tish &#9876;" : "Duel savollari yuklanmagan"}</button>
+  <div class="field"><div class="duel-pool">Duel testlari: <b>${poolCount}</b> ta · duelda <b>${poolReady ? TOURNAMENT_QUESTIONS : 0}</b> ta</div></div>
+  <button class="btn btn-primary" type="submit" ${poolReady ? "": "disabled title=\"Duel savollari yuklanmagan\""}>${poolReady ? "Duel yaratish va Telegramga o'tish &#9876;" : "Duel savollari yuklanmagan"}</button>
   </form>
   ${!botReady ? `<p class="muted small duel-bot-note">Botdan yuborish uchun Railway'da <code>TELEGRAM_BOT_TOKEN</code> va <code>TELEGRAM_BOT_USERNAME</code> sozlanishi kerak. Hozircha Telegram ulashish oynasi ochiladi.</p>` : ""}
   </div>
@@ -7300,10 +7305,8 @@ const server = http.createServer(async (req, res) => {
   if (p === "/duel/create" && method === "POST") {
   if (!user) return redirect(res, "/login?next=/duel");
   const source = tournamentTest();
-  const picked = source
-    ? db.prepare("SELECT id, lesson_id FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT 15").all(source.id)
-    : [];
-  if (!picked.length) {
+  const picked = pickDuelQuestions(source);
+  if (picked.length !== TOURNAMENT_QUESTIONS) {
     redirect(res, "/duel?err=test");
     return;
   }
@@ -7614,9 +7617,6 @@ const server = http.createServer(async (req, res) => {
       "SELECT q.* FROM duel_questions dq JOIN questions q ON q.id = dq.question_id WHERE dq.duel_id = ? ORDER BY dq.position"
     )
     .all(duel.id);
-  if (!questions.length) {
-    questions = db.prepare("SELECT * FROM questions WHERE lesson_id = ? ORDER BY RANDOM() LIMIT 15").all(duel.lesson_id);
-  }
   if (!lesson || !questions.length) {
   redirect(res, `/duel/${code}`);
   return;
@@ -7639,9 +7639,7 @@ const server = http.createServer(async (req, res) => {
       "SELECT q.* FROM duel_questions dq JOIN questions q ON q.id = dq.question_id WHERE dq.duel_id = ? ORDER BY dq.position"
     )
     .all(duel.id);
-  if (!allQuestions.length) {
-    allQuestions = db.prepare("SELECT * FROM questions WHERE lesson_id = ?").all(duel.lesson_id);
-  }
+  if (!allQuestions.length) return redirect(res, `/duel/${code}`);
   let correct = 0;
   allQuestions.forEach((q) => {
   if (String(fields[`q${q.id}`]) === String(q.correct)) correct += 1;
