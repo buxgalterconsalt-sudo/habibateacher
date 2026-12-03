@@ -3875,7 +3875,7 @@ function tournamentTest() {
 .get();
 }
 
-const TOURNAMENT_CAP = 16;
+const TOURNAMENT_CAP = 128;
 const TOURNAMENT_QUESTIONS = 15;
 
 function tournamentQuestions(tournamentId) {
@@ -3952,10 +3952,10 @@ function ensureOpenTournament() {
 .prepare(
   `SELECT t.* FROM tournaments t
   WHERE t.day = ? AND t.status = 'open'
-  AND (SELECT COUNT(*) FROM tournament_entries e WHERE e.tournament_id = t.id) < 32
+  AND (SELECT COUNT(*) FROM tournament_entries e WHERE e.tournament_id = t.id) < ?
   ORDER BY t.group_no LIMIT 1`
   )
-.get(day);
+.get(day, TOURNAMENT_CAP);
   if (open) return open;
   const last = db.prepare("SELECT COALESCE(MAX(group_no), 0) AS n FROM tournaments WHERE day = ?").get(day).n;
   const test = tournamentTest();
@@ -4030,7 +4030,8 @@ function autoEnrollTournament(tournament) {
   }
   const fresh = tournamentEntries(tournament.id);
   if (fresh.length !== entries.length) {
-    db.prepare("UPDATE tournaments SET size = ? WHERE id = ?").run(16, tournament.id);
+    db.prepare("UPDATE tournaments SET size = ? WHERE id = ?")
+      .run(nextPowerOfTwo(Math.max(32, fresh.length)), tournament.id);
   }
   return fresh;
 }
@@ -4243,7 +4244,7 @@ function bracketMatchCard(match, names, user) {
   </div>`;
 }
 
-function bracketPreview(size = 8) {
+function bracketPreview(size = 32) {
   const card = `<div class="bracket-match"><div class="bracket-player"><span> </span></div><div class="bracket-player"><span> </span></div></div>`;
   const rounds = Math.log2(size);
   const times = bracketRoundTimes(size);
@@ -5272,7 +5273,7 @@ function duelDashboardPage(user, error = "") {
   <span class="tour-banner-copy">
   <span class="eyebrow">Kunlik pley-off</span>
   <b>Kunlik duel   finalga qadar sxema</b>
-  <small class="muted">Pley-off: ishtirokchilar ko'paysa 1/16, 1/32, 1/64 avtomatik qo'shiladi. Bugun ${tourEntries.length} ishtirokchi.</small>
+  <small class="muted">Pley-off: ishtirokchilar ko'paysa sxema 1/32, 1/64 va 1/128 gacha avtomatik kengayadi. Bugun ${tourEntries.length} ishtirokchi.</small>
   </span>
   <span class="tour-banner-arrow">Sxemani ko'rish   </span>
   </a>
@@ -7371,7 +7372,7 @@ const server = http.createServer(async (req, res) => {
   return;
   }
   const entries = tournamentEntries(tournament.id);
-  if (!entries.some((e) => e.user_id === user.id) && entries.length < 128) {
+  if (!entries.some((e) => e.user_id === user.id) && entries.length < TOURNAMENT_CAP) {
   const wasLive = tournament.status === "live";
   if (wasLive) {
   db.prepare("UPDATE tournaments SET status = 'open', started_at = NULL WHERE id = ?").run(tournament.id);
