@@ -297,6 +297,14 @@ function getPlans() {
   }
 }
 
+function isPlanAvailable(plan) {
+  return Number.isFinite(plan.price) && plan.price > 0;
+}
+
+function publicRankName(id) {
+  return "Ishtirokchi #" + Number(id);
+}
+
 function hasPlanAccess(userId) {
   return !!db.prepare("SELECT 1 FROM plan_subscriptions WHERE user_id = ? AND status = 'active' AND expires_at > ? LIMIT 1")
     .get(userId, nowISO());
@@ -2758,7 +2766,7 @@ function authCard(title, subtitle, formHtml, altHtml = "", backHref = "") {
 
 function alertBox(message, type = "error") {
   if (!message) return "";
-  return `<div class="alert ${type}">${h(message)}</div>`;
+  return `<div class="alert ${type}" role="${type === "error" ? "alert" : "status"}">${h(message)}</div>`;
 }
 
 function typeBadge(type) {
@@ -3573,6 +3581,7 @@ function testLanding(lesson, { user, admin, owned }) {
   const startHref = `/test/${lesson.id}?start=1`;
   const loginHref = `/login?next=${encodeURIComponent(startHref)}`;
 
+  const availablePlan = isPro ? getPlans().find(isPlanAvailable) : null;
   let action;
   if (!user) {
   action = `<p class="muted small">Testga kirish uchun tizimga kiring</p>
@@ -3585,7 +3594,7 @@ function testLanding(lesson, { user, admin, owned }) {
 : `<p class="muted small">Tayyor bo'lsangiz, testni boshlang.</p>`
   }`;
   } else {
-  action = `<p class="muted small">Pullik testlarni yechish uchun faol tarif sotib oling.</p>
+  action = `<p class="muted small">${availablePlan ? "Pullik testlarni yechish uchun faol tarif kerak." : "Bu test hozircha yopiq. Tariflar keyinroq ishga tushadi."}</p>
   <a class="btn btn-primary" href="/plans">Tariflarni ko'rish</a>`;
   }
 
@@ -3605,7 +3614,7 @@ function testLanding(lesson, { user, admin, owned }) {
   const shown = maxScore > 0 ? `${Math.round((r.score / 100) * maxScore)} / ${maxScore}`: `${r.score}%`;
   return `<div class="top-row${user && user.id === r.id ? " me": ""}">
   <span class="top-rank${i < 3 ? " top": ""}">${i + 1}</span>
-  <b>${h(r.name)}</b>
+  <b>${h(user?.id === r.id ? "Siz" : publicRankName(i + 1))}</b>
   <span class="top-score">${shown}</span>
   </div>`;
   })
@@ -3672,8 +3681,8 @@ function testLanding(lesson, { user, admin, owned }) {
   isPro
   ? `<div class="test-plan">
   <b>Bu testni tarif bilan oching</b>
-  <p class="muted small">Bitta tarif   barcha pullik testlar uchun.</p>
-  <div class="test-plan-price">299 000 so'm <span>/ 3 oy</span></div>
+  <p class="muted small">${availablePlan ? "Bitta tarif barcha pullik testlar uchun." : "Hozircha tariflar uchun to'lov qabul qilinmaydi."}</p>
+  ${availablePlan ? `<div class="test-plan-price">${formatSum(availablePlan.price)} so'm <span>/ ${h(availablePlan.title)}</span></div>` : `<p class="badge">Keyinroq ishga tushadi</p>`}
   <a class="card-link" href="/plans">Tarifni ko'rish   </a>
   </div>`
 : ""
@@ -6306,7 +6315,7 @@ const server = http.createServer(async (req, res) => {
   const planCards = getPlans().map((plan, index) => `<article class="home-plan-card${index === 1 ? " featured" : ""}">
     <span class="home-kicker">${index === 0 ? "BOSHLASH" : index === 1 ? "MASHHUR TANLOV" : "UZLUKSIZ RIVOJLANISH"}</span>
     <h3>${h(plan.title)}</h3><p>${h(plan.description)}</p>
-    <div class="home-plan-price">${formatSum(plan.price)} <small>so'm</small></div>
+    <div class="home-plan-price">${isPlanAvailable(plan) ? `${formatSum(plan.price)} <small>so'm</small>` : '<small>Keyinroq ishga tushadi</small>'}</div>
     ${siteButtonVisible("pricing_plan") && String(copy.pricing_button || "").trim() ? `<a class="btn ${index === 1 ? "btn-primary" : "btn-ghost"}" href="/plans">${h(copy.pricing_button)} <span aria-hidden="true">↗</span></a>` : ""}
   </article>`).join("");
 
@@ -6339,7 +6348,7 @@ const server = http.createServer(async (req, res) => {
   </div>
   <div class="wrap home-statbar">
     ${String(copy.stat_directions || "").trim() ? `<div><b>${stats.courses}</b><span>${h(copy.stat_directions)}</span></div>` : ""}
-    ${String(copy.stat_lessons || "").trim() ? `<div><b>${stats.lessons}+</b><span>${h(copy.stat_lessons)}</span></div>` : ""}
+    ${stats.lessons > 0 && String(copy.stat_lessons || "").trim() ? `<div><b>${stats.lessons}+</b><span>${h(copy.stat_lessons)}</span></div>` : ""}
     ${String(copy.stat_tests || "").trim() ? `<div><b>${stats.tests}</b><span>${h(copy.stat_tests)}</span></div>` : ""}
     ${String(copy.stat_note_title || "").trim() || String(copy.stat_note_description || "").trim() ? `<div class="home-stat-message"><span aria-hidden="true">✦</span><span>${String(copy.stat_note_title || "").trim() ? `<b>${h(copy.stat_note_title)}</b>` : ""}${String(copy.stat_note_description || "").trim() ? `<small>${h(copy.stat_note_description)}</small>` : ""}</span></div>` : ""}
   </div>
@@ -6391,7 +6400,7 @@ const server = http.createServer(async (req, res) => {
   <div class="wrap stats home-count-stats">
   ${String(copy.stat_students || "").trim() ? `<div class="stat"><b>${stats.users}</b><span>${h(copy.stat_students)}</span></div>` : ""}
   ${String(copy.stat_directions || "").trim() ? `<div class="stat"><b>${stats.courses}</b><span>${h(copy.stat_directions)}</span></div>` : ""}
-  ${String(copy.stat_lessons || "").trim() ? `<div class="stat"><b>${stats.lessons}</b><span>${h(copy.stat_lessons)}</span></div>` : ""}
+  ${stats.lessons > 0 && String(copy.stat_lessons || "").trim() ? `<div class="stat"><b>${stats.lessons}</b><span>${h(copy.stat_lessons)}</span></div>` : ""}
   ${String(copy.stat_test_attestation || "").trim() ? `<div class="stat"><b>${stats.tests_attestation}</b><span>${h(copy.stat_test_attestation)}</span></div>` : ""}
   ${String(copy.stat_test_tkt || "").trim() ? `<div class="stat"><b>${stats.tests_tkt}</b><span>${h(copy.stat_test_tkt)}</span></div>` : ""}
   <a class="stat home-news-stat" href="/news"><b>${currentNews.length}</b><span>Yangiliklar</span></a>
@@ -6413,7 +6422,7 @@ const server = http.createServer(async (req, res) => {
     <div class="wrap home-journey-grid">
       <div><span class="eyebrow">${h(copy.program_eyebrow)}</span><h2>${h(copy.program_title)} <span class="accent">${h(copy.program_accent)}</span></h2>
         <p class="muted">${h(copy.program_description)}</p>
-        <div class="home-program-meta"><b>${stats.courses} ${h(copy.program_direction_suffix)}</b><span></span><b>${stats.lessons} ${h(copy.program_lesson_suffix)}</b></div>
+        <div class="home-program-meta"><b>${stats.courses} ${h(copy.program_direction_suffix)}</b><span></span><b>${stats.lessons > 0 ? stats.lessons + " " + h(copy.program_lesson_suffix) : stats.tests + " " + h(copy.stat_tests)}</b></div>
       </div>
       <div class="home-steps">
         <details open><summary><span>01</span><span><small>${h(copy.program_attestation_tag)}</small><b>${h(copy.program_step_1_title)}</b></span><i>⌄</i></summary><p>${h(copy.program_step_1_description)}</p></details>
@@ -6488,11 +6497,11 @@ const server = http.createServer(async (req, res) => {
   const body = authCard(
   "Ro'yxatdan o'tish",
   duelInvite ? "Duelga qo'shilish uchun ma'lumotlaringizni kiriting." : "Ma'lumotlaringizni kiriting va yangi parol yarating.",
-  `<form method="post" action="/register" class="form" autocomplete="on">
+  `<form method="post" action="/register" class="form" autocomplete="on" aria-describedby="registerTelegramHelp">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
   <input type="hidden" name="registration_token" value="${registrationToken}">
   <input type="hidden" name="tg_init_data" value="">
-  ${alertBox("Botga a'zo bo'ling va duelda bo'ladigan qiziqarli o'yinlar haqidagi xabarlarni oling.", "success")}
+  <p class="muted" id="registerTelegramHelp"><strong>1-qadam: Telegramda tasdiqlang.</strong> Botni oching va Start tugmasini bosing. Bot tasdiqlagach, shu sahifaga qaytib, formani yakunlang. Bu qadam majburiy.</p>
   <div class="field"><a class="btn btn-primary" href="${h(botStartLink(`register_${registrationToken}`))}" target="_blank" rel="noopener">🤖 Telegram botga o'tish va /start bosish</a></div>
   <div class="field"><label>Ismingiz</label><input name="name" required maxlength="40" autocomplete="off" placeholder="Ism..."></div>
   <div class="field"><label>Familiyangiz</label><input name="surname" required maxlength="60" autocomplete="off" placeholder="Familiya..."></div>
@@ -6549,11 +6558,11 @@ const server = http.createServer(async (req, res) => {
   "Ro'yxatdan o'tish",
   duelInvite ? "Duelga qo'shilish uchun ma'lumotlaringizni kiriting." : "Ma'lumotlaringizni tekshirib, ro'yxatdan o'ting.",
   `${alertBox(error)}
-  <form method="post" action="/register" class="form" autocomplete="on">
+  <form method="post" action="/register" class="form" autocomplete="on" aria-describedby="registerTelegramHelp">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
   <input type="hidden" name="registration_token" value="${h(registrationToken)}">
   <input type="hidden" name="tg_init_data" value="">
-  ${alertBox("Botga a'zo bo'ling va duelda bo'ladigan qiziqarli o'yinlar haqidagi xabarlarni oling.", "success")}
+  <p class="muted" id="registerTelegramHelp"><strong>1-qadam: Telegramda tasdiqlang.</strong> Botni oching va Start tugmasini bosing. Bot tasdiqlagach, shu sahifaga qaytib, formani yakunlang. Bu qadam majburiy.</p>
   <div class="field"><a class="btn btn-primary" href="${h(botStartLink(`register_${registrationToken}`))}" target="_blank" rel="noopener">🤖 Telegram botga o'tish va /start bosish</a></div>
   <div class="field"><label>Ismingiz</label><input name="name" value="${h(firstName)}" required maxlength="40" autocomplete="off"></div>
   <div class="field"><label>Familiyangiz</label><input name="surname" value="${h(surname)}" required maxlength="60" autocomplete="off"></div>
@@ -6924,7 +6933,7 @@ const server = http.createServer(async (req, res) => {
   <div class="login-card">
   ${steps}
   ${stepHtml}
-  <p class="login-terms">Davom etish orqali <a href="/plans">foydalanish shartlariga</a> rozilik bildirasiz</p>
+  <p class="login-terms"><a href="/terms">Foydalanish shartlari</a></p>
   <p class="login-reg">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p>
   <div class="login-admin"><span>Admin sifatida kirish?</span> <a href="/admin/login">Admin panel</a></div>
   </div>
@@ -7041,11 +7050,17 @@ const server = http.createServer(async (req, res) => {
   /* ------------------------------------------------------------ courses */
   if (p === "/courses" && method === "GET") return redirect(res, "/attestation");
 
+  if (p === "/terms" && method === "GET") {
+    const body = `<section class="section"><div class="wrap"><a class="back" href="/">Bosh sahifa</a><div class="card"><h1>Foydalanish shartlari</h1><div class="contract-body">${nl2br(contractText())}</div></div></div></section>`;
+    return send(res, 200, layout({ title: "Foydalanish shartlari", body, user, admin }));
+  }
+
   /* -------------------------------------------------------------- plans */
   if (p === "/plans/request" && method === "POST") {
   if (!user) return redirect(res, "/login?next=/plans");
   const plan = getPlans().find((item) => item.id === String(fields.plan_id || ""));
   if (!plan) return redirect(res, "/plans?err=plan");
+  if (!isPlanAvailable(plan)) return redirect(res, "/plans?err=unavailable");
   const info = db.prepare(
     "INSERT INTO payment_requests (user_id, plan_id, amount, status, created_at) VALUES (?, ?, ?, 'pending', ?)"
   ).run(user.id, plan.id, plan.price, nowISO());
@@ -7068,24 +7083,26 @@ const server = http.createServer(async (req, res) => {
 
   if (p === "/plans" && method === "GET") {
   const plans = getPlans();
+  const activePlans = plans.some(isPlanAvailable);
   const planCards = plans.map((plan, index) => `<article class="plan-card">
     ${index === 1 ? `<span class="plan-badge">Tavsiya etiladi</span>` : ""}
     <h2>${h(plan.title)}</h2><p class="muted">${h(plan.description)}</p>
-    <div class="plan-price">${plan.price > 0 ? `<s>${formatSum(plan.price * 1.25)} so'm</s>` : ""}<b>${formatSum(plan.price)} so'm</b><span>/ ${Math.round(plan.days / 30)} oy</span>${plan.price > 0 ? `<em class="plan-discount">20% chegirma</em>` : ""}</div>
+    ${isPlanAvailable(plan) ? `<div class="plan-price"><b>${formatSum(plan.price)} so'm</b><span>/ ${h(plan.title)}</span></div>` : `<p class="badge">Keyinroq ishga tushadi</p>`}
     <ul class="check-list"><li>Barcha kurslarga kirish</li><li>Video darslar va materiallar</li><li>Testlar va natijalar</li></ul>
-    ${user ? `<form method="post" action="/plans/request"><input type="hidden" name="plan_id" value="${h(plan.id)}"><button class="btn btn-orange" type="submit">Sotib olish</button></form>` : `<a class="btn btn-orange" href="/login?next=/plans">Kirish va sotib olish</a>`}
+    ${!isPlanAvailable(plan) ? "" : user ? `<form method="post" action="/plans/request"><input type="hidden" name="plan_id" value="${h(plan.id)}"><button class="btn btn-orange" type="submit">Sotib olish</button></form>` : `<a class="btn btn-orange" href="/login?next=/plans">Kirish va sotib olish</a>`}
   </article>`).join("");
   const body = `
   <section class="page-hero center">
   <h1>Tariflar</h1>
-  <p class="lead">O'zingizga mos muddatni tanlang.</p>
+  <p class="lead">${activePlans ? "O'zingizga mos muddatni tanlang." : "1, 3 va 12 oylik rejalar tayyorlanmoqda. Hozircha tariflar uchun to'lov qabul qilinmaydi."}</p>
   </section>
   <section class="section tight">
   <div class="wrap plans-wrap">
   ${url.searchParams.get("err") === "plan" ? alertBox("Tarif topilmadi. Qayta tanlang.", "error") : ""}
+  ${url.searchParams.get("err") === "unavailable" ? alertBox("Bu tarif hali ishga tushmagan.") : ""}
   ${url.searchParams.get("requested") === "1" ? alertBox("So'rov yuborildi. Admin to'lovni tekshiradi.", "success") : ""}
   <div class="plans-grid">${planCards}</div>
-  <div class="card payment-help"><h2>To'lovdan keyin adminga nimalar yuboriladi?</h2><ol><li>To'lov chekining skrinshoti</li><li>Tranzaksiya ID yoki to'lov raqami</li><li>Ro'yxatdan o'tgan telefon raqamingiz</li><li>Tanlangan tarif nomi</li></ol><p class="muted small">Karta PIN-kodi, SMS tasdiqlash kodi yoki CVV raqamini yubormang. Admin to'lovni tekshirib, tarifni faollashtiradi.</p></div>
+  ${activePlans ? `<div class="card payment-help"><h2>To'lovdan keyin adminga nimalar yuboriladi?</h2><ol><li>To'lov chekining skrinshoti</li><li>Tranzaksiya ID yoki to'lov raqami</li><li>Ro'yxatdan o'tgan telefon raqamingiz</li><li>Tanlangan tarif nomi</li></ol><p class="muted small">Karta PIN-kodi, SMS tasdiqlash kodi yoki CVV raqamini yubormang. Admin to'lovni tekshirib, tarifni faollashtiradi.</p></div>` : `<div class="card payment-help"><h2>Hozir nimalarni sinab ko'rish mumkin?</h2><p class="muted">Attestatsiya va TKT bo'limlarida bepul deb belgilangan testlardan boshlang.</p><div class="actions"><a class="btn btn-primary" href="/attestation">Attestatsiya testlari</a><a class="btn btn-ghost" href="/tkt">TKT testlari</a></div></div>`}
   <p class="muted small center">Savollar uchun: ${h(config.phone || "")}</p>
   </div>
   </section>`;
@@ -7227,7 +7244,7 @@ const server = http.createServer(async (req, res) => {
 .map(
   (u, i) => `<tr>
   <td><span class="rank${i < 3 ? " rank-top": ""}">${i + 1}</span></td>
-  <td><b>${h(u.name)}</b></td>
+  <td><b>${h(user?.id === u.id ? "Siz" : publicRankName(i + 1))}</b></td>
   <td>${u.done}</td>
   <td>${u.avg ? u.avg + "%": " "}</td>
   </tr>`
