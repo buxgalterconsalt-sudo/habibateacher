@@ -4377,6 +4377,11 @@ function tournamentPage(tournament, user, admin, groups = []) {
   </section>`;
 }
 
+function duelReadingPassage(question) {
+  const passage = String(question.passage || "").trim();
+  return passage ? `<details open class="card duel-reading"><summary><strong>Reading matni</strong></summary><div class="q-reading">${testReadingHtml(passage)}</div></details>` : "";
+}
+
 function tournamentMatchPage(match, tournament, questions, user) {
   const total = questions.length;
   const limit = Math.max(1, total) * 60;
@@ -4388,8 +4393,9 @@ function tournamentMatchPage(match, tournament, questions, user) {
   (q, i) => `<section class="q-slide${i === 0 ? " is-active": ""}" data-i="${i}">
   <div class="q-label">${i + 1}-savol</div>
   <h2 class="q-title">${h(q.text)}</h2>
+  ${duelReadingPassage(q)}
   <div class="q-options">
-  ${[1, 2, 3, 4]
+  ${Array.from({ length: Math.max(2, Math.min(8, Number(q.option_count) || 4)) }, (_, i) => i + 1)
 .map(
   (n) => `<label class="q-opt"><input type="radio" name="q${q.id}" value="${n}"><span class="q-letter">${"ABCD"[n - 1]}</span><span class="q-text">${h(q["o" + n])}</span></label>`
   )
@@ -5175,7 +5181,7 @@ function duelDashboardPage(user, error = "") {
   <div class="wrap">
   <span class="eyebrow">1 vs 1</span>
   <h1>Duel   kim kuchli?</h1>
-  <p class="lead">Kitobning tanlangan betlaridagi testlardan 15 ta savol chiqadi. Kod yarating, do'stingizni chaqiring va duelda kuch sinashing.</p>
+  <p class="lead">Har bir duelda maxsus bankdan tasodifiy 15 ta savol tanlanadi. Reading savoli tushsa, matni ham ko'rsatiladi. Kod yarating, do'stingizni chaqiring va duelda kuch sinashing.</p>
   <div class="actions"><a class="btn btn-primary" href="/login?next=/duel">Kirish</a><a class="btn btn-ghost" href="/register?next=/duel">Ro'yxatdan o'tish</a></div>
   </div>
   </section>`;
@@ -5311,8 +5317,9 @@ function duelPlayPage(duel, lesson, questions) {
   (q, i) => `<section class="q-slide${i === 0 ? " is-active": ""}" data-i="${i}">
   <div class="q-label">${i + 1}-savol</div>
   <h2 class="q-title">${h(q.text)}</h2>
+  ${duelReadingPassage(q)}
   <div class="q-options">
-  ${[1, 2, 3, 4]
+  ${Array.from({ length: Math.max(2, Math.min(8, Number(q.option_count) || 4)) }, (_, i) => i + 1)
 .map(
   (n) => `<label class="q-opt">
   <input type="radio" name="q${q.id}" value="${n}">
