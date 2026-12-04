@@ -2132,7 +2132,12 @@ function passwordRequirementsMarkup() {
   return '<small class="password-hint">Kamida 8 ta belgi: katta va kichik lotin harfi, raqam hamda maxsus belgi. Eng ko\'pi 64 ta belgi.</small>';
 }
 function registrationPasswordInput(name, autocomplete, placeholder = "") {
-  return `<span class="password-input-wrap"><input name="${h(name)}" type="password" required minlength="8" maxlength="64" autocomplete="${h(autocomplete)}"${placeholder ? ` placeholder="${h(placeholder)}"` : ""}><button class="password-toggle" type="button" data-password-toggle aria-label="Parolni ko'rsat" aria-pressed="false" onclick="var i=this.parentElement.querySelector('input');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';this.setAttribute('aria-pressed',String(show));var en=document.documentElement.lang==='en';this.setAttribute('aria-label',show?(en?'Hide password':'Parolni yashir'):(en?'Show password':'Parolni ko‘rsat'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>`;
+  const hint = placeholder || "4 ta son kiriting";
+  return `<span class="password-input-wrap"><input name="${h(name)}" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="${h(autocomplete)}" placeholder="${h(hint)}"><button class="password-toggle" type="button" data-password-toggle aria-label="Parolni ko'rsat" aria-pressed="false" onclick="var i=this.parentElement.querySelector('input');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';this.setAttribute('aria-pressed',String(show));var en=document.documentElement.lang==='en';this.setAttribute('aria-label',show?(en?'Hide password':'Parolni yashir'):(en?'Show password':'Parolni ko‘rsat'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>`;
+}
+
+function registrationPasscodeError(password) {
+  return /^\d{4}$/.test(password) ? "" : "Parol 4 ta raqamdan iborat bo'lishi kerak.";
 }
 
 
@@ -5796,8 +5801,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field"><label>Otangizning ismi (otchestvo)</label><input name="father_name" required maxlength="60" autocomplete="off" placeholder="Otasining ismi..."></div>
   <div class="field"><label>Tug'ilgan kun.oy.yil</label><input name="birth_date" data-birth-date required inputmode="numeric" maxlength="10" autocomplete="off" pattern="[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}" placeholder="kun.oy.yil, masalan 05.09.1995"></div>
   <div class="field"><label>Telefon raqamingiz</label><input name="phone" data-phone required inputmode="tel" autocomplete="username" placeholder="+998 90 123 45 67..."></div>
-  <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}${passwordRequirementsMarkup()}</div>
-  <div class="field"><label>Parolni qayta tasdiqlang</label>${registrationPasswordInput("password_confirm", "new-password", "Parolni qayta kiriting")}</div>
+  <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}</div>
   <button class="btn btn-primary" type="submit">Ro'yxatdan o'tish</button>
   </form>`,
   `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p>`,
@@ -5817,8 +5821,7 @@ const server = http.createServer(async (req, res) => {
   const phone = normalizePhone(fields.phone);
   const duelInvite = /^\/duel\/[A-Z0-9]{6}$/i.test(next);
   const password = String(fields.password || "");
-  const passwordError = passwordPolicyError(password);
-  const passwordConfirm = String(fields.password_confirm || "");
+  const passwordError = registrationPasscodeError(password);
 
   let error = "";
   if (!/^[\p{L}\s'-]{2,}$/u.test(firstName)) error = "Ismni to'g'ri kiriting.";
@@ -5827,7 +5830,6 @@ const server = http.createServer(async (req, res) => {
   else if (!birthDate) error = "Tug'ilgan sanani kun.oy.yil ko'rinishida to'g'ri kiriting.";
   else if (!validPhoneInput(fields.phone) || !validPhone(phone)) error = "Telefon raqami faqat 9 ta raqamdan iborat bo'lishi kerak.";
   else if (passwordError) error = passwordError;
-  else if (password !== passwordConfirm) error = "Parollar bir xil emas. Qayta tekshiring.";
   else if (findUserByPhone(phone, "id"))
   error = "Bu telefon raqam allaqachon ro'yxatdan o'tgan.";
 
@@ -5843,8 +5845,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field"><label>Otangizning ismi (otchestvo)</label><input name="father_name" value="${h(fatherName)}" required maxlength="60" autocomplete="off"></div>
   <div class="field"><label>Tug'ilgan kun.oy.yil</label><input name="birth_date" data-birth-date value="${h(birthDateInput)}" required inputmode="numeric" maxlength="10" autocomplete="off" pattern="[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}" placeholder="kun.oy.yil, masalan 05.09.1995"></div>
   <div class="field"><label>Telefon raqamingiz</label><input name="phone" data-phone value="${h(fields.phone || "")}" required inputmode="tel" maxlength="17" autocomplete="username" placeholder="+998 90 123 45 67"></div>
-  <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}${passwordRequirementsMarkup()}</div>
-  <div class="field"><label>Parolni qayta tasdiqlang</label>${registrationPasswordInput("password_confirm", "new-password")}</div>
+  <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}</div>
   <button class="btn btn-primary" type="submit">Ro'yxatdan o'tish</button>
   </form>`,
   `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p>`,
