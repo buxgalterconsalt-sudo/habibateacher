@@ -3237,7 +3237,6 @@ function duelRoomPage(duel, user) {
 
   let action = "";
   if (duel.status === "waiting" || !duel.opponent_id) {
-  const inviteUrl = duelTelegramShareUrl(duel.code, duel.creator_name || user.name);
   const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(duel.code)}`;
   action = `<div class="duel-invite card">
   <span class="eyebrow">Taklif kodi</span>
@@ -3246,7 +3245,6 @@ function duelRoomPage(duel, user) {
   <button class="btn btn-sm" type="button" data-copy="${h(duel.code)}">Nusxalash</button>
   <button class="btn btn-sm" type="button" data-copy="${h(duelUrl)}">Havolani nusxalash</button>
   </div>
-  ${isCreator ? `<a class="btn btn-primary duel-invite-telegram" href="${h(inviteUrl)}" target="_blank" rel="noopener">Telegramda raqibni taklif qilish &#8599;</a>` : ""}
   <p class="muted small">Taklif havolasini do'stingizga yuboring.</p>
   ${
   isCreator
