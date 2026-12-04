@@ -1,5 +1,5 @@
 /* ==========================================================================
-  Habiba teacher   onlayn o'quv platformasi
+  CPD Lab   onlayn o'quv platformasi
   Node.js + SQLite, tashqi kutubxonalarsiz.
   Ishga tushirish: node server.mjs  (yoki start-platform.bat)
   ========================================================================== */
@@ -103,14 +103,14 @@ function metaSet(key, value) {
 }
 
 const SITE_TEXT_DEFAULTS = {
-  site_name: config.siteName || "Habiba teacher",
-  orbit_kicker: "HABIBA TEACHER · TA'LIM PLATFORMASI", orbit_test: "TEST", orbit_lesson: "DARS", orbit_result: "NATIJA", orbit_tag_1: "Attestatsiya", orbit_tag_2: "TKT", orbit_tag_3: "Metodika", orbit_tag_4: "Amaliy mashq",
+  site_name: "CPD Lab",
+  orbit_kicker: "CPD LAB · TA'LIM PLATFORMASI", orbit_test: "TEST", orbit_lesson: "DARS", orbit_result: "NATIJA", orbit_tag_1: "Attestatsiya", orbit_tag_2: "TKT", orbit_tag_3: "Metodika", orbit_tag_4: "Amaliy mashq",
   nav_home: "Bosh sahifa", nav_attestation: "Attestatsiya", nav_tkt: "TKT", nav_duel: "Duel", nav_plans: "Tariflar", nav_leaderboard: "Reyting",
   hero_eyebrow: "O'QITUVCHILAR UCHUN ONLAYN TA'LIM", hero_title: "Bilimingizni", hero_accent: "mustahkamlang.", hero_title_end: "Imtihonga tayyor bo'ling.", hero_description: "Attestatsiya va TKT uchun testlar, video darslar hamda metodik materiallar. O'z maqsadingizga mos yo'nalishni tanlab, o'z sur'atingizda o'rganing.", hero_primary: "Bepul ro'yxatdan o'tish", hero_primary_logged: "O'qishni davom ettirish", hero_secondary: "Yo'nalishni tanlang", hero_trust_1: "O'zbek tilida", hero_trust_2: "Istalgan qurilmada", hero_trust_3: "Natija va progress nazorati", hero_note: "Yangi darslar va sinovlar platformada muntazam yangilanadi", hero_image_caption: "Ustozlar uchun amaliy tayyorlov", hero_float_mark: "TKT", hero_float_title: "TKT: 3 ta modul", hero_float_description: "Har bir modul bo'yicha alohida tayyorgarlik",
   stat_directions: "Yo'nalishlar", stat_lessons: "Video va o'quv darslari", stat_tests: "Sinov testlari", stat_test_attestation: "Attestatsiya testlari", stat_test_tkt: "TKT testlari", stat_students: "O'quvchilar", stat_note_title: "Bir maqsad sari", stat_note_description: "Reja, mashq va natija — bir joyda", program_direction_suffix: "ta yo'nalish", program_lesson_suffix: "ta dars", program_attestation_tag: "ATTESTATSIYA", program_tkt_tag: "TKT", program_practice_tag: "AMALIYOT", footer_about: "Biz haqimizda",
   overview_eyebrow: "01 / MAQSADGA QADAM", overview_title: "O'rganing. Mashq qiling.", overview_accent: "O'sishni kuzating.", overview_description: "Tayyorgarlikni kichik, tushunarli bosqichlarga ajrating. Har bir mavzu sizni bilimni amalda qo'llashga yaqinlashtiradi.", pillar_1_title: "Bilimni yangilang", pillar_1_description: "Video dars va metodik qo'llanma bilan asosiy mavzularni takrorlang.", pillar_2_title: "O'zingizni sinang", pillar_2_description: "Test va mashqlar orqali tushunganingizni tekshirib boring.", pillar_3_title: "Natijani kuzating", pillar_3_description: "Shaxsiy kabinetda progress va yakunlangan darslarni ko'ring.",
   direction_heading: "Yo'nalishni tanlang", direction_description: "Attestatsiya yoki TKT — o'zingizga kerakli yo'nalishdan boshlang.", direction_attestation_title: "Attestatsiya testlari", direction_attestation_description: "Ingliz tili fani o'qituvchilari uchun testlar, metodika va demo dars.", direction_tkt_title: "TKT testlari", direction_tkt_description: "Teaching Knowledge Test formatidagi metodika va sinf boshqaruvi testlari.", direction_open: "Ochish",
-  about_eyebrow: "Biz haqimizda", about_title: "O'qituvchilar uchun amaliy tayyorlov", about_description: "Habiba teacher — ingliz tili fani o'qituvchilarini attestatsiyaga tayyorlaydigan onlayn platforma. Testlar, metodika, demo dars va portfolio bo'yicha tizimli materiallar.", about_check_1: "Haqiqiy formatdagi mock testlar", about_check_2: "PDF darslik va qo'llanmalar", about_check_3: "Video tushuntirishlar", about_check_4: "Progress va natijalar nazorati", about_card_title: "Bilim — amaliyotda kuch.", about_card_description: "Har bir dars sinfdagi haqiqiy vaziyatlarga moslashtirilgan.",
+  about_eyebrow: "Biz haqimizda", about_title: "O'qituvchilar uchun amaliy tayyorlov", about_description: "CPD Lab — ingliz tili fani o'qituvchilarini attestatsiyaga tayyorlaydigan onlayn platforma. Testlar, metodika, demo dars va portfolio bo'yicha tizimli materiallar.", about_check_1: "Haqiqiy formatdagi mock testlar", about_check_2: "PDF darslik va qo'llanmalar", about_check_3: "Video tushuntirishlar", about_check_4: "Progress va natijalar nazorati", about_card_title: "Bilim — amaliyotda kuch.", about_card_description: "Har bir dars sinfdagi haqiqiy vaziyatlarga moslashtirilgan.",
   feature_eyebrow: "Nega biz", feature_title: "Natijaga olib boradigan tayyorlov", feature_pdf_title: "PDF materiallar", feature_pdf_description: "Darslik va qo'llanmalarni platformadan ochish yoki yuklab olish.", feature_video_title: "Video darslar", feature_video_description: "Trener tushuntirishlari va amaliy namunalar.", feature_test_title: "Mock testlar", feature_test_description: "Haqiqiy formatdagi testlar, natija va tahlil.",
   program_eyebrow: "02 / O'QUV DASTURI", program_title: "Poydevordan", program_accent: "amaliyotgacha.", program_description: "Har bir mavzu bilimni mustahkamlash, sinab ko'rish va dars jarayonida qo'llashga yordam beradi.", program_step_1_title: "Toifa sinoviga tayyorlov", program_step_1_description: "Mutaxassislik, kasbiy standartlar va pedagogik mahorat bo'yicha mavzularni o'rganing va testlarda mashq qiling.", program_step_2_title: "Teaching Knowledge Test", program_step_2_description: "TKT modullarida til tizimi, dars rejalashtirish va o'quvchini qo'llab-quvvatlash mavzularini takrorlang.", program_step_3_title: "Bilimni darsda qo'llash", program_step_3_description: "Metodik materiallar va video tushuntirishlardan foydalanib, o'rganganlaringizni amaliy vaziyatlar bilan bog'lang.",
   pricing_eyebrow: "03 / O'ZINGIZGA MOS TARIF", pricing_title: "O'qishni", pricing_accent: "bugun boshlang.", pricing_description: "Tarifni tanlang, o'quv rejangizga mos tarzda foydalaning.", pricing_all: "Barcha tariflar", pricing_button: "Tarifni ko'rish",
@@ -222,7 +222,9 @@ function siteTexts(includeRemoved = false) {
       continue;
     }
     result[key] = removed.has(key) && !includeRemoved ? "" : String(savedValue ?? (legacy || fallback)).slice(0, 500);
+    result[key] = result[key].replace(/Habiba\s*-\s*Champion\s+Teacher/gi, "CPD Lab").replace(/Habiba\s+Teacher/gi, "CPD Lab");
   }
+  result.site_name = "CPD Lab";
   return result;
 }
 
@@ -276,7 +278,7 @@ function siteButtonVisible(key) {
 }
 
 function siteBrandName() {
-  return String(siteTexts().site_name || config.siteName || "Habiba teacher").trim().slice(0, 80);
+  return "CPD Lab";
 }
 
 const DEFAULT_PLANS = [
@@ -374,7 +376,7 @@ function firstVideoTasksGate(userId, courseId) {
 }
 
 const DEFAULT_CONTRACT_TEXT = `1. Umumiy qoidalar
-1.1. Ushbu shartnoma "Habiba teacher" onlayn ta'lim platformasidan foydalanish tartibini belgilaydi.
+1.1. Ushbu shartnoma "CPD Lab" onlayn ta'lim platformasidan foydalanish tartibini belgilaydi.
 1.2. Platformadan foydalanishni boshlash orqali siz ushbu shartlar bilan tanishganingizni va ularga rozilik bildirganingizni tasdiqlaysiz.
 
 2. Taqdim etiladigan xizmatlar
@@ -2240,7 +2242,7 @@ function duelTelegramShareUrl(code, inviterName = "") {
   const inviter = duel && db.prepare("SELECT telegram_username FROM users WHERE id = ?").get(duel.creator_id);
   const username = String(inviter?.telegram_username || "").replace(/^@+/, "").trim();
   const name = `${inviterName}${username ? ` (@${username})` : ""}`;
-  const text = `${name ? `${name} sizni ` : "Sizni "}Habiba Teacher platformasida duelga chaqiryapti! Havolani ochib, taklifni qabul qiling.`;
+  const text = `${name ? `${name} sizni ` : "Sizni "}CPD Lab platformasida duelga chaqiryapti! Havolani ochib, taklifni qabul qiling.`;
   return `https://t.me/share/url?url=${encodeURIComponent(duelUrl)}&text=${encodeURIComponent(text)}`;
 }
 
@@ -2392,8 +2394,8 @@ function navFor(user, admin, publicPage = false) {
   const links = `
   ${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}
   ${newsNavigationLink(user)}
-  <a href="/interactive-activities">Interactive Activities for English Lessons</a>
-  <a href="/cpd-activities">CPD Activities for Professionals</a>
+  <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
+  <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
@@ -2404,8 +2406,8 @@ function navFor(user, admin, publicPage = false) {
   return `<nav class="nav nav-student">
   ${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}
   ${newsNavigationLink(user)}
-  <a href="/interactive-activities">Interactive Activities for English Lessons</a>
-  <a href="/cpd-activities">CPD Activities for Professionals</a>
+  <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
+  <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
@@ -2430,9 +2432,9 @@ function layout(opts) {
   const isStudentPage = Boolean(user) && !admin;
   const isDashboard = body.includes('class="dash-hero"');
   const publicPage = Object.prototype.hasOwnProperty.call(opts, "user");
-  const appInstallGate = !admin && !String(title).startsWith("Admin") && (!user || user.contract_accepted_at) ? `<div class="install-gate" id="appInstallGate" hidden role="dialog" aria-modal="true" aria-labelledby="appInstallTitle"><div class="install-gate-card"><span class="eyebrow">HABIBA TEACHER ILOVASI</span><h2 id="appInstallTitle">Ilovani qurilmangizga o'rnating</h2><p>Platformaga tez kirish va testlarni qulay ishlatish uchun Habiba Teacher ilovasini bosh ekranga qo'shing.</p><div class="actions"><button class="btn btn-primary" type="button" data-install-now>Ilovani o'rnatish</button><button class="btn btn-ghost" type="button" data-install-later>Hozircha davom etish</button></div><p class="muted small install-gate-help">iPhone yoki iPad'da Share tugmasini bosib, “Add to Home Screen”ni tanlang.</p></div></div><script>(function(){var gate=document.getElementById('appInstallGate');if(!gate)return;var installPrompt=null;var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;if(standalone)return;try{if(sessionStorage.getItem('ht_install_gate_seen')==='1')return}catch(e){}if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js?v=26').catch(function(){});window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();installPrompt=event});function close(){gate.hidden=true;document.body.classList.remove('install-gate-open');try{sessionStorage.setItem('ht_install_gate_seen','1')}catch(e){}}gate.hidden=false;document.body.classList.add('install-gate-open');gate.querySelector('[data-install-later]').addEventListener('click',close);gate.querySelector('[data-install-now]').addEventListener('click',async function(){if(installPrompt){var prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;close();return}var english=document.documentElement.lang==='en';window.alert(english?( /iPhone|iPad|iPod/i.test(navigator.userAgent)?"Tap Share and choose 'Add to Home Screen'.":"In your browser menu, choose 'Install app' or 'Add to Home screen'."):(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Share tugmasini bosing va 'Add to Home Screen'ni tanlang.":"Brauzer menyusidan 'Ilovani o'rnatish' yoki 'Bosh ekranga qo'shish'ni tanlang."));close()})})();</script>` : "";
+  const appInstallGate = !admin && !String(title).startsWith("Admin") && (!user || user.contract_accepted_at) ? `<div class="install-gate" id="appInstallGate" hidden role="dialog" aria-modal="true" aria-labelledby="appInstallTitle"><div class="install-gate-card"><span class="eyebrow">CPD LAB ILOVASI</span><h2 id="appInstallTitle">Ilovani qurilmangizga o'rnating</h2><p>Platformaga tez kirish va testlarni qulay ishlatish uchun CPD Lab ilovasini bosh ekranga qo'shing.</p><div class="actions"><button class="btn btn-primary" type="button" data-install-now>Ilovani o'rnatish</button><button class="btn btn-ghost" type="button" data-install-later>Hozircha davom etish</button></div><p class="muted small install-gate-help">iPhone yoki iPad'da Share tugmasini bosib, “Add to Home Screen”ni tanlang.</p></div></div><script>(function(){var gate=document.getElementById('appInstallGate');if(!gate)return;var installPrompt=null;var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;if(standalone)return;try{if(sessionStorage.getItem('ht_install_gate_seen')==='1')return}catch(e){}if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js?v=26').catch(function(){});window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();installPrompt=event});function close(){gate.hidden=true;document.body.classList.remove('install-gate-open');try{sessionStorage.setItem('ht_install_gate_seen','1')}catch(e){}}gate.hidden=false;document.body.classList.add('install-gate-open');gate.querySelector('[data-install-later]').addEventListener('click',close);gate.querySelector('[data-install-now]').addEventListener('click',async function(){if(installPrompt){var prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;close();return}var english=document.documentElement.lang==='en';window.alert(english?( /iPhone|iPad|iPod/i.test(navigator.userAgent)?"Tap Share and choose 'Add to Home Screen'.":"In your browser menu, choose 'Install app' or 'Add to Home screen'."):(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Share tugmasini bosing va 'Add to Home Screen'ni tanlang.":"Brauzer menyusidan 'Ilovani o'rnatish' yoki 'Bosh ekranga qo'shish'ni tanlang."));close()})})();</script>` : "";
   const seo = opts.seo || {};
-  const description = seo.description || "Habiba teacher — O'zbekistondagi ingliz tili o'qituvchilari uchun attestatsiya testlari, TKT tayyorgarligi, metodika va onlayn kurslar.";
+  const description = seo.description || "CPD Lab — O'zbekistondagi ingliz tili o'qituvchilari uchun attestatsiya testlari, TKT tayyorgarligi, metodika va onlayn kurslar.";
   const canonical = seo.path ? `https://habibateacher.uz${seo.path}` : "";
   const openGraphUrl = seo.ogUrl || canonical;
   const robots = seo.noindex || !seo.path || !publicPage || user ? "noindex, nofollow" : "index, follow, max-image-preview:large";
@@ -2469,7 +2471,7 @@ ${seoTags}
 <header class="topbar">
   <div class="wrap bar">
   <a class="brand" href="${admin ? "/admin": user ? "/attestation": "/"}">
-  <span class="mark">H</span>
+  <span class="mark">C</span>
   <span>${h(siteBrandName())}</span>
   <span class="tag">${admin ? "Admin": "Platforma"}</span>
   </a>
@@ -2499,8 +2501,8 @@ ${seoTags}
   ? `<a href="/admin">Admin</a><a href="/admin/students">O'quvchilar</a><a href="/admin/activity">Faollik</a><a href="/admin/site-settings">Sayt sozlamalari</a><a href="/leaderboard">Reyting</a><a href="/">Saytni ko'rish</a>
   <form method="post" action="/admin/logout"><button class="mobile-link-btn" type="submit">Chiqish</button></form>`
    : `${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}${newsNavigationLink(user)}
-  <a href="/interactive-activities">Interactive Activities for English Lessons</a>
-  <a href="/cpd-activities">CPD Activities for Professionals</a>
+  <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
+  <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
@@ -2535,7 +2537,7 @@ ${body}
   <div class="wrap footer-grid">
   <div class="footer-brand">
   <a class="brand" href="/">
-  <span class="mark">H</span>
+  <span class="mark">C</span>
   <span>${h(siteBrandName())}</span>
   </a>
   <p>${h(copy.footer_tagline)}</p>
@@ -2544,8 +2546,8 @@ ${body}
   <nav class="footer-links">
   ${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}
   ${newsNavigationLink(user)}
-  <a href="/interactive-activities">Interactive Activities for English Lessons</a>
-  <a href="/cpd-activities">CPD Activities for Professionals</a>
+  <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
+  <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("footer_directions") ? `<a href="/#directions">Yo'nalishlar</a>` : ""}
   ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
@@ -3269,7 +3271,7 @@ async function sendBotWelcome(chatId, name) {
   }
   await telegramApi("sendMessage", {
   chat_id: chatId,
-  text: `Assalomu alaykum${name ? `, ${name}`: ""}!\n\nHabiba teacher — ingliz tili o'qituvchilarini imtihonga tayyorlov platformasi. Platformani brauzerda ochish uchun pastdagi tugmani bosing.`,
+  text: `Assalomu alaykum${name ? `, ${name}`: ""}!\n\nCPD Lab — ingliz tili o'qituvchilarini imtihonga tayyorlov platformasi. Platformani brauzerda ochish uchun pastdagi tugmani bosing.`,
   parse_mode: "HTML",
   disable_web_page_preview: true,
   reply_markup: botKeyboard()
@@ -3288,7 +3290,7 @@ async function handleDuelInviteStart(chatId, rawCode) {
   if (!creator || !creatorChatId || String(creatorChatId) !== String(chatId)) {
     await telegramApi("sendMessage", {
       chat_id: chatId,
-      text: "Telegram akkauntingiz Habiba Teacher profilingizga ulanmagan. Platformada ko'rsatilgan Telegram username yoki ID ni tekshirib, botga /start yuboring."
+      text: "Telegram akkauntingiz CPD Lab profilingizga ulanmagan. Platformada ko'rsatilgan Telegram username yoki ID ni tekshirib, botga /start yuboring."
     });
     return;
   }
@@ -3331,7 +3333,7 @@ async function handleDuelInlineQuery(inlineQuery) {
       const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(code)}`;
       const questionCount = Math.min(15, Number(duel.total_questions) || 15);
       const creatorLabel = duelPlayerLabel(duel.creator_id);
-      const inviteText = `⚔️ <b>${creatorLabel}</b> sizni Habiba Teacher'da duelga chaqiryapti!\n\n📚 Test: <b>${h(duel.lesson_title || "Duel testlari")}</b>\n🔢 Savollar: ${questionCount}\n\nTaklifni qabul qilish uchun brauzerda oching.`;
+      const inviteText = `⚔️ <b>${creatorLabel}</b> sizni CPD Lab'da duelga chaqiryapti!\n\n📚 Test: <b>${h(duel.lesson_title || "Duel testlari")}</b>\n🔢 Savollar: ${questionCount}\n\nTaklifni qabul qilish uchun brauzerda oching.`;
       results.push({
         type: "article",
         id: `duel_${code}`,
@@ -4437,7 +4439,7 @@ function tournamentMatchPage(match, tournament, questions, user) {
 .join("");
   const body = `
   <header class="test-header">
-  <a class="test-brand" href="/duel/tournament"><span class="mark">H</span><b>Kunlik duel</b></a>
+  <a class="test-brand" href="/duel/tournament"><span class="mark">C</span><b>Kunlik duel</b></a>
   <div class="test-mid"><b>${h(names[match.p1] || "?")} vs ${h(names[match.p2] || "?")}</b><span id="qCounter">1 / ${total} savol</span></div>
   <div class="test-tools"><span class="duel-live">${tournamentRoundName(tournament.size, match.round)}</span><a class="test-exit" href="/duel/tournament">Chiqish</a><div class="test-timer" id="timer">--:--</div></div>
   </header>
@@ -5366,7 +5368,7 @@ function duelPlayPage(duel, lesson, questions) {
 
   const body = `
   <header class="test-header">
-  <a class="test-brand" href="/duel/${h(duel.code)}"><span class="mark">H</span><b>Duel</b></a>
+  <a class="test-brand" href="/duel/${h(duel.code)}"><span class="mark">C</span><b>Duel</b></a>
   <div class="test-mid">
   <b>${h(lesson.title)}</b>
   <span id="qCounter">1 / ${total} savol</span>
@@ -5460,7 +5462,7 @@ function testDocument({ title, body }) {  return `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080611">
-<title>${h(title)}   ${h(config.siteName)}</title>
+<title>${h(title)}   ${h(siteBrandName())}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231e40af'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3EH%3C/text%3E%3C/svg%3E">
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
@@ -5594,7 +5596,7 @@ function testPage(lesson, questions, testSections = [], attemptId = 0) {
   <div class="solve mcacademy-solve" style="--fs:1;--fs-reading:1">
   <header class="solve-topbar">
   <div class="solve-inner">
-  <a class="solve-brand" href="/attestation"><span class="mark">H</span><b>${h(config.siteName)}</b></a>
+  <a class="solve-brand" href="/attestation"><span class="mark">C</span><b>${h(siteBrandName())}</b></a>
   <div class="solve-head">
   <div class="solve-titles">
   <b>${h(lesson.title)}</b>
@@ -5855,7 +5857,7 @@ function testResultPage(lesson, questions, score, answers = {}, passMark = null)
     : "";
   const body = `
   <header class="test-header">
-  <a class="test-brand" href="/attestation"><span class="mark">H</span><b>${h(config.siteName)}</b></a>
+  <a class="test-brand" href="/attestation"><span class="mark">C</span><b>${h(siteBrandName())}</b></a>
   <div class="test-mid"><b>${h(lesson.title)}</b><span>Yakunlandi</span></div>
   <div class="test-tools"><a class="test-exit" href="${moduleHref(lesson)}">Saytga o'tish</a></div>
   </header>
@@ -6301,9 +6303,9 @@ const server = http.createServer(async (req, res) => {
       { title: t("4. Sentence Auction — xatoni top", "4. Sentence Auction — spot the error"), meta: "B1–B2 · 10 min · sentence list, board", purpose: t("Maqsad: maqsadli grammatikani tahlil qilish va tuzatishni asoslash.", "Purpose: notice target grammar and justify corrections."), steps: t("Guruhlarga 8–10 gap bering: ayrimlari to'g'ri, ayrimlarida shu mavzuga oid xato bo'lsin (masalan, past simple/present perfect). Har guruh 100 ball bilan to'g'ri deb hisoblagan gaplarga 'taklif' beradi. Javoblarni oching: to'g'ri gapdan ball oladi, xato gapni sabab bilan tuzatsa bonus oladi.", "Give groups 8–10 sentences, some correct and some with a target error (for example, past simple/present perfect). Each group bids from 100 points on sentences they think are correct. Reveal answers: earn points for correct choices and a bonus for correcting an error with a reason."), check: t("Misol: 'I have seen him yesterday' → 'I saw him yesterday.' O'quvchidan qoidani aytishdan tashqari, vaqt ko'rsatkichini ko'rsatishini so'rang.", "Example: 'I have seen him yesterday' → 'I saw him yesterday.' Ask learners to point to the time marker as well as name the rule."), sheet: false },
       { title: t("5. Speaking Cards: Choose and Defend", "5. Speaking Cards: Choose and Defend"), meta: "B1–B2 · 10–12 min · prompt cards", purpose: t("Maqsad: fikr bildirish, navbat bilan gapirish va dalil keltirish.", "Purpose: practise giving opinions, turn-taking, and supporting ideas."), steps: t("Vaziyat: 'Maktab birini tanlaydi: ko'proq kitob, sport jihozlari yoki ingliz tili klubi. Qaysi biri foydaliroq?' Guruhda rol bering: fikr bildiruvchi, savol beruvchi, xulosa qiluvchi. 1 daqiqa tayyorlanish, 4 daqiqa muhokama, so'ng rollarni almashtiring.", "Prompt: 'The school can choose one: more books, sports equipment, or an English club. Which would help most?' Assign roles: speaker, questioner, summariser. Give one minute to prepare and four minutes to discuss, then rotate roles."), check: t("Tayanch iboralar: 'In my view…', 'I see your point, but…', 'Could you give an example?', 'To sum up…' Kuzatuvchi har bir qatnashchining kamida bir dalilini belgilaydi.", "Language support: 'In my view…', 'I see your point, but…', 'Could you give an example?', 'To sum up…' The observer notes one reason from each participant."), sheet: false }
     ];
-    const cards = activities.map((item) => `<article class="card resource-card"><div class="resource-meta">${h(item.meta)}</div><h2>${h(item.title)}</h2><p><strong>${t("Maqsad", "Aim")}:</strong> ${h(item.purpose.replace(/^.*?:\s*/, ""))}</p><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(isCpd ? (item.sheet ? t("Kuzatuv/refleksiya varag'i va ruchka", "Observation/reflection sheet and pen") : t("Dars rejasi yoki doska", "Lesson plan or board")) : item.meta.split("·").slice(-1)[0].trim())}</p><p><strong>${t("O'tkazish tartibi", "How to run it")}:</strong> ${h(item.steps)}</p>${canSeeStaffNotes ? `<div class="resource-check"><strong>${t("Kuzatish / yakun", "Look for / wrap-up")}:</strong> ${h(item.check)}</div>` : ""}</article>`).join("");
+    const cards = activities.map((item) => `<article class="card resource-card"><div class="resource-meta">${h(item.meta)}</div><h2>${h(item.title)}</h2><p><strong>${t("Maqsad", "Aim")}:</strong> ${h(item.purpose.replace(/^.*?:\s*/, ""))}</p><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(isCpd ? (item.sheet ? t("Kuzatuv/refleksiya varag'i va ruchka", "Observation/reflection sheet and pen") : t("Dars rejasi yoki doska", "Lesson plan or board")) : item.meta.split("·").slice(-1)[0].trim())}</p>${canSeeStaffNotes ? `<p><strong>${t("O'tkazish tartibi", "How to run it")}:</strong> ${h(item.steps)}</p>` : ""}<div class="resource-check"><strong>${t("Kuzatish / yakun", "Look for / wrap-up")}:</strong> ${h(item.check)}</div></article>`).join("");
     const body = `<section class="resource-page"><div class="page-head"><div><span class="eyebrow">${isCpd ? t("MAKTAB JAMOASI UCHUN", "FOR THE SCHOOL TEAM") : t("SINFDA QO'LLASH UCHUN", "READY FOR THE CLASSROOM")}</span><h1>${isCpd ? t("CPD Activities for Professionals", "CPD Activities for Professionals") : t("Interactive Activities for English Lessons", "Interactive Activities for English Lessons")}</h1><p class="lead">${isCpd ? t("16-maktab ingliz tili o'qituvchilari uchun hamkorlikda bajariladigan kuzatuv, muhokama va refleksiya vositalari.", "Collaborative observation, discussion, and reflection tools for the English teaching team at School No. 16.") : t("A2–B2 darajalariga mos, darsda darhol qo'llash mumkin bo'lgan qisqa o'yin va speaking topshiriqlari.", "Short games and speaking tasks for A2–B2 learners, ready to use in class.")}</p></div><button class="btn btn-sm resource-print" type="button" onclick="window.print()">${t("Chop etish / PDF", "Print / Save as PDF")}</button></div>${canSeeStaffNotes ? `<div class="resource-note">${isCpd ? t("Foydalanish: oyiga bir marta 30–45 daqiqalik metodbirlashma tanlang. Kuzatuvni rivojlantirish uchun o'tkazing; qaydlarni o'quvchi nomlarisiz, dalil va keyingi qadam bilan saqlang. Har bir maktab o'z attestatsiya talablarini tekshiradi.", "Suggested use: set aside a 30–45 minute monthly team meeting. Keep observation developmental; record evidence and next steps without learner names. Check your school's current attestation requirements.") : t("Moslashtirish: sinf hajmi va vaqtga qarab juftlik/guruhlarni o'zgartiring. Xato uchun emas, mazmunli urinish va o'zaro tinglash uchun rag'bat bering. Har bir topshiriqda til tayanchini doskada qoldiring.", "Adapt groups and timing to your class. Reward meaningful attempts and listening, not just error-free answers. Leave the language support visible on the board.")}</div>` : ""}<div class="resource-grid">${cards}</div>${isCpd ? `<article class="card resource-card printable-sheet"><h2>${t("Kuzatuv va refleksiya varag'i", "Observation and reflection sheet")}</h2><p>${t("O'qituvchi (ixtiyoriy): __________  Sana: __________  Dars / sinf: __________  Kelishilgan fokus: __________", "Teacher (optional): __________  Date: __________  Lesson / class: __________  Agreed focus: __________")}</p><ol><li>${t("Aniq kuzatilgan dalil (nima bo'ldi?): ______________________________", "Observed evidence (what happened?): ______________________________")}</li><li>${t("Bu o'quvchilar o'rganishiga qanday ta'sir qildi? ____________________", "How did this affect learner participation or understanding? __________")}</li><li>${t("O'qituvchining kuchli tomoni: ___________________________________", "A strength to build on: __________________________________________")}</li><li>${t("Keyingi safar sinab ko'riladigan bitta qadam: ______________________", "One next step to try: _____________________________________________")}</li><li>${t("Qayta ko'rish sanasi / natijani bilish usuli: ______________________", "Review date / how we will check impact: ___________________________")}</li></ol>${canSeeStaffNotes ? `<p class="muted small">${t("Kuzatuv tavsifi baholash emas: xulosani dalil bilan bog'lang va maxfiylikni saqlang.", "Observation supports learning, not rating: link conclusions to evidence and protect confidentiality.")}</p>` : ""}</article>` : ""}</section>`;
-    send(res, 200, layout({ title: isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons", body, user, admin, seo: { path: p, title: `${isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons"} | Habiba Teacher`, description: isCpd ? "Collaborative peer observation, discussion, and reflection resources for English teachers." : "Ready-to-use English warm-ups, vocabulary, grammar, and speaking activities for A2–B2." } }));
+    send(res, 200, layout({ title: isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons", body, user, admin, seo: { path: p, title: `${isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons"} | CPD Lab`, description: isCpd ? "Collaborative peer observation, discussion, and reflection resources for English teachers." : "Ready-to-use English warm-ups, vocabulary, grammar, and speaking activities for A2–B2." } }));
     return;
   }
 
@@ -6317,7 +6319,7 @@ const server = http.createServer(async (req, res) => {
     }).join("") : `<div class="card empty"><h2>Hozircha yangiliklar yo'q</h2><p class="muted">Yangi xabarlar shu bo'limda e'lon qilinadi.</p></div>`;
     const authorTools = author ? `<details open class="card news-author-tools"><summary>Mualliflar uchun: yangilik qo'shish va boshqarish</summary><p class="muted">Yangiliklar sahifasining o'zida xabar kiriting va e'lon qiling.</p><video controls preload="metadata" aria-label="Yangilik qo'shish bo'yicha qisqa video"><source src="/video/news-author-guide.mp4" type="video/mp4">Brauzeringiz videoni ochmaydi.</video><form method="post" action="/news/save" class="form"><div class="field"><label>Sana</label><input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}"></div><div class="field"><label>Sarlavha</label><input name="title" maxlength="180" required></div><div class="field"><label>Matn</label><textarea name="body" maxlength="4000" rows="4" required></textarea></div><button class="btn btn-primary" type="submit">Yangilikni e'lon qilish</button></form></details>` : "";
     const body = `<section class="news-page"><div class="page-head"><div><span class="eyebrow">PLATFORMADAN XABARLAR</span><h1>Yangiliklar</h1><p class="lead">Platformadagi yangilanish va e'lonlarni kuzatib boring.</p></div></div>${url.searchParams.get("saved") === "1" ? alertBox("Yangilik saqlandi.", "success") : ""}${url.searchParams.get("deleted") === "1" ? alertBox("Yangilik o'chirildi.", "success") : ""}${url.searchParams.get("err") === "required" ? alertBox("Sarlavha va matnni to‘ldiring.", "error") : ""}${authorTools}<div class="news-list">${postCards}</div></section>`;
-    send(res, 200, layout({ title: "Yangiliklar", body, user, admin, seo: { path: "/news", title: "Yangiliklar | Habiba Teacher", description: "Habiba Teacher platformasidagi yangilanishlar, testlar va e'lonlar." } }));
+    send(res, 200, layout({ title: "Yangiliklar", body, user, admin, seo: { path: "/news", title: "Yangiliklar | CPD Lab", description: "CPD Lab platformasidagi yangilanishlar, testlar va e'lonlar." } }));
     return;
   }
 
@@ -6398,10 +6400,10 @@ const server = http.createServer(async (req, res) => {
   <div class="home-hero-note"><span class="home-note-dot"></span> ${h(copy.hero_note)}
   </div>
   </div>
-  <div class="landing-hero-art" aria-label="Habiba teacher va o'qituvchilar">
+  <div class="landing-hero-art" aria-label="CPD Lab va o'qituvchilar">
   <div class="hero-photo-frame">
   <img src="/img/habiba-portrait.jpg" alt="Habiba Mo'minjonovna">
-  <div class="hero-photo-caption"><small>HABIBA TEACHER</small><b>${h(copy.hero_image_caption)}</b></div>
+  <div class="hero-photo-caption"><small>CPD LAB</small><b>${h(copy.hero_image_caption)}</b></div>
   </div>
   ${copy.hero_float_title || copy.hero_float_description ? `<div class="hero-float-card one">${copy.hero_float_title && copy.hero_float_mark ? `<span class="hero-float-mark">${h(copy.hero_float_mark)}</span>` : ""}<span>${copy.hero_float_title ? `<strong>${h(copy.hero_float_title)}</strong>` : ""}${copy.hero_float_description ? `<small>${h(copy.hero_float_description)}</small>` : ""}</span></div>` : ""}
   </div>
@@ -6541,7 +6543,7 @@ const server = http.createServer(async (req, res) => {
   body += `<script>(function(){var orbit=document.querySelector('[data-scroll-orbit]');if(!orbit||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var card=orbit.closest('.home-orbit-card');var rings=[].slice.call(orbit.querySelectorAll('i'));var base=[-26,40,-55];var pending=false;function draw(){pending=false;var r=card.getBoundingClientRect();var p=Math.max(-1,Math.min(1,(window.innerHeight*.52-(r.top+r.height/2))/(window.innerHeight*.78)));rings.forEach(function(el,i){var direction=i===1?1:-1;var angle=base[i]+p*56*direction;var scales=[.73,.68,.75];el.style.transform='translate3d('+(p*(i-1)*20)+'px,'+(-p*30*(i+1))+'px,0) rotate('+angle+'deg) scaleX('+scales[i]+')'});orbit.style.transform='translate3d('+(p*24)+'px,'+(-p*48)+'px,0) rotate('+(p*18)+'deg)'}function schedule(){if(pending)return;pending=true;window.requestAnimationFrame(draw)}window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});schedule()})();</script>`;
 
   body += `<script>(function(){if(location.hash)return;try{history.scrollRestoration='manual'}catch(e){}function toTop(){if(!location.hash)window.scrollTo(0,0)}toTop();window.addEventListener('pageshow',toTop)})();</script>`;
-  send(res, 200, layout({ title: "Habiba Teacher — Attestatsiya va TKT test platformasi", body, user, admin, seo: { path: "/", ogUrl: "https://habibateacher.uz/?share=20261124b", title: "Habiba Teacher — Attestatsiya va TKT testlari", description: "Ingliz tili o'qituvchilari uchun Toifa attestatsiyasi va TKT: Reading, Grammar, Vocabulary, Pragmatika, pedagogik mahorat hamda kasbiy standart testlari. Har kuni mashq qiling va natijangizni kuzating.", keywords: "ingliz tili attestatsiya testlari, pedagog attestatsiya testlari, o'qituvchi toifa testi, imtihonlarga tayyorlov, TKT testlari, TKT 1-modul, TKT 2-modul, TKT 3-modul" } }));
+  send(res, 200, layout({ title: "CPD Lab — Attestatsiya va TKT test platformasi", body, user, admin, seo: { path: "/", ogUrl: "https://habibateacher.uz/?share=20261124b", title: "CPD Lab — Attestatsiya va TKT testlari", description: "Ingliz tili o'qituvchilari uchun Toifa attestatsiyasi va TKT: Reading, Grammar, Vocabulary, Pragmatika, pedagogik mahorat hamda kasbiy standart testlari. Har kuni mashq qiling va natijangizni kuzating.", keywords: "ingliz tili attestatsiya testlari, pedagog attestatsiya testlari, o'qituvchi toifa testi, imtihonlarga tayyorlov, TKT testlari, TKT 1-modul, TKT 2-modul, TKT 3-modul" } }));
   return;
   }
 
@@ -7166,7 +7168,7 @@ const server = http.createServer(async (req, res) => {
   <p class="muted small center">Savollar uchun: ${h(config.phone || "")}</p>
   </div>
   </section>`;
-  send(res, 200, layout({ title: "Kurs va testlar tariflari", body, user, admin, seo: { path: "/plans", title: "Kurs va testlar tariflari | Habiba teacher", description: "Attestatsiya va TKT kurslari, onlayn testlar va o'quv materiallariga kirish tariflarini ko'ring.", keywords: "attestatsiya kursi, TKT kursi, o'qituvchilar uchun kurs narxi, attestatsiya testlari, TKT testlari" } }));
+  send(res, 200, layout({ title: "Kurs va testlar tariflari", body, user, admin, seo: { path: "/plans", title: "Kurs va testlar tariflari | CPD Lab", description: "Attestatsiya va TKT kurslari, onlayn testlar va o'quv materiallariga kirish tariflarini ko'ring.", keywords: "attestatsiya kursi, TKT kursi, o'qituvchilar uchun kurs narxi, attestatsiya testlari, TKT testlari" } }));
   return;
   }
 
@@ -7284,7 +7286,7 @@ const server = http.createServer(async (req, res) => {
   ${sections || `<div class="card empty">Bu yo'nalishda testlar tez orada qo'shiladi.</div>`}
   </div>
   </section>`;
-  send(res, 200, layout({ title: meta.title, body, user, admin, seo: { path: p, title: `${meta.title} | Habiba teacher`, description: `${directionTitle} yo'nalishi bo'yicha onlayn testlar va tayyorlov kurslari.`, keywords: `${directionTitle} testlari, ${directionTitle} kursi, o'qituvchilar uchun tayyorlov` } }));
+  send(res, 200, layout({ title: meta.title, body, user, admin, seo: { path: p, title: `${meta.title} | CPD Lab`, description: `${directionTitle} yo'nalishi bo'yicha onlayn testlar va tayyorlov kurslari.`, keywords: `${directionTitle} testlari, ${directionTitle} kursi, o'qituvchilar uchun tayyorlov` } }));
   return;
   }
 

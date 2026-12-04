@@ -11,7 +11,7 @@ function readConfig(file) {
 
 export function loadAppConfig(baseDir, env = process.env) {
   const config = {
-    siteName: "Habiba teacher",
+    siteName: "CPD Lab",
     maxUploadMb: 100,
     notifyOnFinish: true,
     ...readConfig(path.join(baseDir, "config.json")),

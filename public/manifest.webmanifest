@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "Habiba teacher",
-  "short_name": "Habiba",
-  "description": "Ingliz tili o'qituvchilari uchun onlayn tayyorlov platformasi",
-  "lang": "uz",
+  "name": "CPD Lab",
+  "short_name": "CPD Lab",
+  "description": "Professional development and English teaching resources",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
