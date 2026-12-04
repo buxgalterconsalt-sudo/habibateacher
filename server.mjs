@@ -2476,7 +2476,7 @@ ${seoTags}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312b5a6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='%2303211d'%3EH%3C/text%3E%3C/svg%3E">
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
-<link rel="stylesheet" href="/assets/platform.css?v=20261125bright1">
+<link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
 </head>
 <body${admin && !publicPage ? ` class="admin-page"` : isStudentPage ? ` class="student-page${isDashboard ? " is-dashboard" : ""}"` : ""}>
 <header class="topbar">
@@ -2504,6 +2504,12 @@ ${seoTags}
   <span></span><span></span><span></span>
   </button>
   </div>
+  </div>
+  <div class="mobile-language-bar wrap">
+    <nav class="lang-switch" aria-label="Language / Til">
+      <a href="/lang/en" class="lang-en" lang="en">EN · English</a>
+      <a href="/lang/uz" class="lang-uz" lang="uz">UZ · O'zbekcha</a>
+    </nav>
   </div>
   <div class="mobile-menu" id="mobileMenu" hidden>
   <nav class="mobile-links">
@@ -5477,7 +5483,7 @@ function testDocument({ title, body }) {  return `<!DOCTYPE html>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231e40af'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3EH%3C/text%3E%3C/svg%3E">
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
-<link rel="stylesheet" href="/assets/platform.css?v=20261125bright1">
+<link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
 </head>
 <body class="test-body student-page">
 ${body}
