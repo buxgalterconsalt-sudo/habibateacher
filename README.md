@@ -112,12 +112,6 @@ Admin panelda test qatoridagi **«Materiallar»** tugmasi orqali:
 Materiallar test sahifasida ko'rinadi. Pullik test materiallari test
 ochilgandan keyin ko'rinadi.
 
-Test yakunlanganda natija Telegramga ham yuboriladi. Buning uchun
-`config.json` da `telegramBotToken` va `telegramChatId` to'ldirilgan bo'lishi
-kerak (`notifyOnFinish: false` qilsangiz o'chadi).
-
----
-
 ## 3. Sozlamalar
 
 `config.json`:
@@ -129,22 +123,11 @@ kerak (`notifyOnFinish: false` qilsangiz o'chadi).
   "siteName": "Habiba teacher",
   "maxUploadMb": 60,
   "telegram": "https://t.me/Qobuljon_91",
-  "telegramBotUsername": "your_bot_username",
-  "phone": "+998 93 568 00 91",
-  "telegramBotToken": "123456789:AA...",
-  "telegramChatId": "123456789",
-  "notifyOnFinish": true
+  "phone": "+998 93 568 00 91"
 }
 ```
 
 - Parolni albatta o'zgartiring.
-- `telegramBotToken` — @BotFather'dan olingan bot tokeni; `telegramChatId` —
-  natijalar boradigan chat (adminning Telegram ID si). Bo'sh bo'lsa, test
-  yakunlanganda Telegram xabari yuborilmaydi.
-- Duel takliflarini bot nomidan yuborish uchun Railway'da `TELEGRAM_BOT_TOKEN`
-  va `TELEGRAM_BOT_USERNAME` ni kiriting. @BotFather'da `/setinline` orqali
-  botning Inline Mode rejimini yoqing. Duel yaratuvchi kontaktni tanlagach,
-  Telegram'da bot taklifini jo'natishni tasdiqlaydi.
 - Katta videolarni serverga yuklamang — YouTube (unlisted) ishlatsangiz, disk tejaladi.
 - PDF hajmi `maxUploadMb` dan oshsa, rad etiladi.
 
@@ -207,4 +190,3 @@ Keyin sayt menyusiga «Platformaga kirish» havolasini qo'shamiz.
 - [x] PRO testlar uchun to'lov sahifasi va admin orqali ruxsat berish
 - [x] Test sahifasi: natijalar taqsimoti, top-10, materiallar
 - [x] Admin test paneli: tavsif + PDF/havola/matn materiallar
-- [x] Test yakunlanganda Telegramga natija yuborish

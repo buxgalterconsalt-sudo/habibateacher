@@ -27,9 +27,6 @@ Railway → Service → **Variables** bo'limiga qo'shing:
 | `ADMIN_PASSWORD` | ha | Admin panel paroli |
 | `SITE_NAME` | ha | `Habiba teacher` |
 | `APP_URL` | ha | `https://habibateacher.uz` |
-| `TELEGRAM_BOT_TOKEN` | ha | Bot tokeni |
-| `TELEGRAM_BOT_USERNAME` | ha | `@HabibateacherBot` |
-| `TELEGRAM_CHAT_ID` | ha | Admin xabarlari uchun chat ID |
 | `TELEGRAM_URL` | yo'q | Telegram havolasi |
 | `CONTACT_PHONE` | yo'q | Aloqa telefon raqami |
 | `MAX_UPLOAD_MB` | yo'q | `100` (video uchun alohida 4 GB) |
@@ -87,12 +84,6 @@ Standart admin parol bilan kiring. Parolni almashtirish uchun:
 
 Yangi parol bazada hash ko‘rinishida saqlanadi va Railway’dagi `ADMIN_PASSWORD` dan ustun turadi. Agar parolni keyin yana almashtirmoqchi bo‘lsangiz, shu sahifadan qiling.
 
-## 7. Bot haqida muhim
-
-Telegram bot tokeni faqat **bitta** joyda ishlashi kerak. Lokal kompyuterda ham, Railway'da ham bir vaqtda ishlasa, Telegram `409 Conflict` beradi.
-
-- Railway'da ishlatmoqchi bo'lsangiz, lokal serverni to'xtating yoki lokal `config.json` dan bot tokenini olib tashlang.
-- Yoki Railway'da alohida bot tokeni ishlating.
 
 ## 8. Eski bazani ko'chirish (ixtiyoriy)
 

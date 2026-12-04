@@ -7,7 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHmac } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual, createHmac } from "node:crypto";
 import { Readable } from "node:stream";
 import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
@@ -121,7 +121,7 @@ const SITE_TEXT_DEFAULTS = {
 Object.assign(SITE_TEXT_DEFAULTS, {
   dashboard_page_title: "Kabinet", dashboard_registered_notice: "Siz muvaffaqiyatli ro'yxatdan o'tdingiz.", dashboard_quote_title: "Bugungi kun hikmati", dashboard_quote_override: "", dashboard_quote_source: "",
   dashboard_greeting_eyebrow: "Xush kelibsiz", dashboard_greeting_prefix: "Salom,", dashboard_welcome_lead: "O'rganishni davom eting va maqsadingizga erishing!",
-  dashboard_streak_label: "kunlik streak", dashboard_refresh_label: "Yangilash", dashboard_refresh_aria: "Platformani yangilash", dashboard_refresh_help: "Serverdagi so'nggi o'zgarishlarni yuklash", dashboard_install_label: "Ilovani o'rnatish", dashboard_install_aria: "Ilovani o'rnatish", dashboard_install_ready: "Ilova qurilmangizga o'rnatilgan.", dashboard_install_help: "Brauzer menyusidan 'Ilovani o'rnatish' yoki 'Bosh ekranga qo'shish'ni tanlang.",
+  dashboard_streak_label: "kunlik streak", dashboard_refresh_label: "Yangilash", dashboard_refresh_aria: "Platformani yangilash", dashboard_refresh_help: "Serverdagi so'nggi o'zgarishlarni yuklash",
   dashboard_done_title: "Barcha testlar yakunlandi!", dashboard_done_description: "Tabriklaymiz, barcha testlarni yechib bo'ldingiz.", dashboard_plan_required: "Tarif talab qilinadi", dashboard_next_test: "Keyingi test", dashboard_open_access: "Kirishni ochish",
   dashboard_completed: "yakunlangan", dashboard_progress_title: "Testlar jarayoni", dashboard_test_unit: "test", dashboard_progress_encouragement: "Yaxshi boshladingiz, davom eting 🚀", dashboard_first_test_hint: "Birinchi testni boshlang 🚀",
   dashboard_rank_position: "Guruhda o'rningiz", dashboard_achievements: "Yutuqlar", dashboard_group_ranking: "Guruh reytingi", dashboard_active_results: "Faol o'quvchilarning natijalari", dashboard_weekly: "Haftalik",
@@ -417,7 +417,6 @@ db.exec(`
   name TEXT NOT NULL,
   phone TEXT NOT NULL UNIQUE,
   pass TEXT NOT NULL,
-  telegram_id TEXT,
   created_at TEXT NOT NULL
   );
 
@@ -593,21 +592,11 @@ db.exec(`
   );
 `);
 
-/* Telegram ID   bitta ID, bitta akkaunt */
-const userCols = db.prepare("PRAGMA table_info(users)").all();
-if (!userCols.some((c) => c.name === "telegram_id")) {
-  db.exec("ALTER TABLE users ADD COLUMN telegram_id TEXT");
-}
-db.exec(
-  "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_telegram_id ON users(telegram_id) WHERE telegram_id IS NOT NULL AND telegram_id <> ''"
-);
-const userCols2 = db.prepare("PRAGMA table_info(users)").all();
-if (!userCols2.some((c) => c.name === "telegram_username")) {
-  db.exec("ALTER TABLE users ADD COLUMN telegram_username TEXT");
-}
-db.exec(
-  "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_telegram_username ON users(telegram_username COLLATE NOCASE) WHERE telegram_username IS NOT NULL AND telegram_username <> ''"
-);
+/* Legacy bot linkage is cleared; old columns remain for database compatibility. */
+db.exec("DROP INDEX IF EXISTS idx_users_telegram_id; DROP INDEX IF EXISTS idx_users_telegram_username;");
+const legacyTelegramCols = db.prepare("PRAGMA table_info(users)").all().map((column) => column.name);
+if (legacyTelegramCols.includes("telegram_id")) db.exec("UPDATE users SET telegram_id = NULL");
+if (legacyTelegramCols.includes("telegram_username")) db.exec("UPDATE users SET telegram_username = NULL");
 const userCols3 = db.prepare("PRAGMA table_info(users)").all();
 if (!userCols3.some((c) => c.name === "surname")) {
   db.exec("ALTER TABLE users ADD COLUMN surname TEXT NOT NULL DEFAULT ''");
@@ -639,34 +628,11 @@ const loginSecurityCols = db.prepare("PRAGMA table_info(users)").all();
 if (!loginSecurityCols.some((c) => c.name === "password_failures")) {
   db.exec("ALTER TABLE users ADD COLUMN password_failures INTEGER NOT NULL DEFAULT 0");
 }
-db.exec(`CREATE TABLE IF NOT EXISTS telegram_users (
-  username TEXT PRIMARY KEY,
-  chat_id TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-)`);
-db.exec(`CREATE TABLE IF NOT EXISTS telegram_bot_subscribers (
-  chat_id TEXT PRIMARY KEY,
-  started_at TEXT NOT NULL
-)`);
-db.exec(`CREATE TABLE IF NOT EXISTS login_links (
-  token TEXT PRIMARY KEY,
-  phone TEXT NOT NULL,
-  chat_id TEXT,
-  created_at TEXT NOT NULL,
-  expires_at INTEGER NOT NULL,
-  used INTEGER NOT NULL DEFAULT 0
-)`);
-db.exec(`CREATE TABLE IF NOT EXISTS registration_links (
-  token TEXT PRIMARY KEY,
-  chat_id TEXT,
-  created_at TEXT NOT NULL,
-  expires_at INTEGER NOT NULL,
-  used INTEGER NOT NULL DEFAULT 0
-)`);
-const loginLinkCols = db.prepare("PRAGMA table_info(login_links)").all();
-if (!loginLinkCols.some((c) => c.name === "send_error")) {
-  db.exec("ALTER TABLE login_links ADD COLUMN send_error TEXT NOT NULL DEFAULT ''");
-}
+db.exec(`DROP TABLE IF EXISTS telegram_users;
+DROP TABLE IF EXISTS telegram_bot_subscribers;
+DROP TABLE IF EXISTS login_links;
+DROP TABLE IF EXISTS registration_links;
+DROP TABLE IF EXISTS login_codes;`);
 
 /* Eski bitta-kunlik turnir jadvalini guruhli jadvalga o'tkazish */
 const tournamentCols = db.prepare("PRAGMA table_info(tournaments)").all();
@@ -730,13 +696,6 @@ db.exec(`CREATE TABLE IF NOT EXISTS device_sessions (
   last_seen TEXT NOT NULL
 )`);
 
-db.exec(`CREATE TABLE IF NOT EXISTS login_codes (
-  phone TEXT PRIMARY KEY,
-  code_hash TEXT NOT NULL,
-  expires_at INTEGER NOT NULL,
-  attempts INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL
-)`);
 
 db.exec(`CREATE TABLE IF NOT EXISTS likes (
   user_id INTEGER NOT NULL,
@@ -2047,11 +2006,12 @@ function cookie(name, value, maxAge, req) {
 }
 
 function accessCode() {
-  return metaGet("access_code", "2026") || "2026";
+  const code = metaGet("access_code", "2026") || "2026";
+  return /^\d{4}$/.test(code) ? code : "2026";
 }
 
 function accessToken(code) {
-  return createHmac("sha256", config.telegramBotToken || "ht-access")
+  return createHmac("sha256", "ht-access")
 .update(String(code || ""))
 .digest("hex");
 }
@@ -2086,10 +2046,6 @@ function safeEqual(a, b) {
 }
 
 const MEDIA_SECRET = randomBytes(32);
-const LOGIN_SECRET = randomBytes(32);
-function loginCodeHash(phone, code) {
-  return createHmac("sha256", LOGIN_SECRET).update(`${phone}:${code}`).digest("hex");
-}
 function mediaToken(lessonId, userId) {
   const exp = Math.floor(Date.now() / 1000) + 14400;
   const sig = createHmac("sha256", MEDIA_SECRET)
@@ -2108,28 +2064,6 @@ function mediaTokenValid(lessonId, userId, token) {
     .digest("hex")
     .slice(0, 32);
   return safeEqual(sig || "", expected);
-}
-
-function telegramUserFromInitData(initData) {
-  try {
-  const params = new URLSearchParams(String(initData || ""));
-  const hash = params.get("hash");
-  if (!hash || !config.telegramBotToken) return null;
-  params.delete("hash");
-  const dataCheckString = [...params.entries()]
-.sort(([a], [b]) => a.localeCompare(b))
-.map(([key, value]) => `${key}=${value}`)
-.join("\n");
-  const secret = createHmac("sha256", "WebAppData").update(config.telegramBotToken).digest();
-  const calculated = createHmac("sha256", secret).update(dataCheckString).digest("hex");
-  if (calculated.length !== hash.length || !timingSafeEqual(Buffer.from(calculated), Buffer.from(hash))) {
-  return null;
-  }
-  const user = JSON.parse(params.get("user") || "null");
-  return user && user.id ? user: null;
-  } catch (e) {
-  return null;
-  }
 }
 
 function normalizePhone(value) {
@@ -2201,74 +2135,7 @@ function registrationPasswordInput(name, autocomplete, placeholder = "") {
   return `<span class="password-input-wrap"><input name="${h(name)}" type="password" required minlength="8" maxlength="64" autocomplete="${h(autocomplete)}"${placeholder ? ` placeholder="${h(placeholder)}"` : ""}><button class="password-toggle" type="button" data-password-toggle aria-label="Parolni ko'rsat" aria-pressed="false" onclick="var i=this.parentElement.querySelector('input');if(!i)return;var show=i.type==='password';i.type=show?'text':'password';this.setAttribute('aria-pressed',String(show));var en=document.documentElement.lang==='en';this.setAttribute('aria-label',show?(en?'Hide password':'Parolni yashir'):(en?'Show password':'Parolni ko‘rsat'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>`;
 }
 
-function resetPasswordForm(phone, token, error = "") {
-  return `<section class="login-modern"><div class="login-card">
-    <h1 class="login-title">Yangi parol o'rnating</h1>
-    <p class="login-sub">Telegram tasdiqlash kodi qabul qilindi. Yangi parolni shu yerda belgilang.</p>
-    ${error ? alertBox(error, "error") : ""}
-    <form method="post" action="/login/reset/password" class="login-form" autocomplete="on">
-      <input type="hidden" name="phone" value="${h(phone)}">
-      <input type="hidden" name="reset_token" value="${h(token)}">
-      <div class="field"><label>Yangi parol</label><input name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password">${passwordRequirementsMarkup()}</div>
-      <div class="field"><label>Parolni tasdiqlang</label><input name="password_confirm" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></div>
-      <button class="btn-continue" type="submit">Parolni saqlash</button>
-    </form>
-  </div></section>`;
-}
 
-function normalizeTelegramUsername(value) {
-  return String(value || "")
-    .trim()
-    .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "")
-    .replace(/^@+/, "")
-    .replace(/[^A-Za-z0-9_]/g, "")
-    .slice(0, 32);
-}
-
-function validTelegramUsername(name) {
-  return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(name);
-}
-
-function botLink() {
-  const username = String(config.telegramBotUsername || "").replace(/^@/, "");
-  if (username) return `https://t.me/${username}`;
-  return String(config.telegram || "https://t.me/");
-}
-
-function botStartLink(payload) {
-  const base = botLink();
-  if (!base.includes("t.me/")) return base;
-  return `${base}?start=${encodeURIComponent(payload)}`;
-}
-
-function duelBotStartLink(code) {
-  const username = String(config.telegramBotUsername || "").replace(/^@/, "");
-  return username ? `https://t.me/${username}?start=duel_${encodeURIComponent(code)}` : "";
-}
-
-function duelTelegramShareUrl(code, inviterName = "") {
-  const base = platformPublicUrl() || "https://habibateacher.uz";
-  const duelUrl = `${base}/duel/${encodeURIComponent(code)}`;
-  const duel = getDuel(code);
-  const inviter = duel && db.prepare("SELECT telegram_username FROM users WHERE id = ?").get(duel.creator_id);
-  const username = String(inviter?.telegram_username || "").replace(/^@+/, "").trim();
-  const name = `${inviterName}${username ? ` (@${username})` : ""}`;
-  const text = `${name ? `${name} sizni ` : "Sizni "}CPD Lab platformasida duelga chaqiryapti! Havolani ochib, taklifni qabul qiling.`;
-  return `https://t.me/share/url?url=${encodeURIComponent(duelUrl)}&text=${encodeURIComponent(text)}`;
-}
-
-function resolveTelegramChatId(userRow) {
-  if (!userRow) return "";
-  if (userRow.telegram_id) return String(userRow.telegram_id);
-  if (!userRow.telegram_username) return "";
-  const row = db
-    .prepare("SELECT chat_id FROM telegram_users WHERE username = ? COLLATE NOCASE")
-    .get(String(userRow.telegram_username).toLowerCase());
-  if (!row) return "";
-  db.prepare("UPDATE users SET telegram_id = ? WHERE id = ?").run(row.chat_id, userRow.id);
-  userRow.telegram_id = row.chat_id;
-  return String(row.chat_id);
-}
 
 /* --------------------------------------------------------------- sessions */
 function currentUser(req) {
@@ -2443,7 +2310,6 @@ function layout(opts) {
   const isStudentPage = Boolean(user) && !admin;
   const isDashboard = body.includes('class="dash-hero"');
   const publicPage = Object.prototype.hasOwnProperty.call(opts, "user");
-  const appInstallGate = !admin && !String(title).startsWith("Admin") && (!user || user.contract_accepted_at) ? `<div class="install-gate" id="appInstallGate" hidden role="dialog" aria-modal="true" aria-labelledby="appInstallTitle"><div class="install-gate-card"><span class="eyebrow">CPD LAB ILOVASI</span><h2 id="appInstallTitle">Ilovani qurilmangizga o'rnating</h2><p>Platformaga tez kirish va testlarni qulay ishlatish uchun CPD Lab ilovasini bosh ekranga qo'shing.</p><div class="actions"><button class="btn btn-primary" type="button" data-install-now>Ilovani o'rnatish</button><button class="btn btn-ghost" type="button" data-install-later>Hozircha davom etish</button></div><p class="muted small install-gate-help">iPhone yoki iPad'da Share tugmasini bosib, “Add to Home Screen”ni tanlang.</p></div></div><script>(function(){var gate=document.getElementById('appInstallGate');if(!gate)return;var installPrompt=null;var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;if(standalone)return;try{if(sessionStorage.getItem('ht_install_gate_seen')==='1')return}catch(e){}if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js?v=26').catch(function(){});window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();installPrompt=event});function close(){gate.hidden=true;document.body.classList.remove('install-gate-open');try{sessionStorage.setItem('ht_install_gate_seen','1')}catch(e){}}gate.hidden=false;document.body.classList.add('install-gate-open');gate.querySelector('[data-install-later]').addEventListener('click',close);gate.querySelector('[data-install-now]').addEventListener('click',async function(){if(installPrompt){var prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;close();return}var english=document.documentElement.lang==='en';window.alert(english?( /iPhone|iPad|iPod/i.test(navigator.userAgent)?"Tap Share and choose 'Add to Home Screen'.":"In your browser menu, choose 'Install app' or 'Add to Home screen'."):(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Share tugmasini bosing va 'Add to Home Screen'ni tanlang.":"Brauzer menyusidan 'Ilovani o'rnatish' yoki 'Bosh ekranga qo'shish'ni tanlang."));close()})})();</script>` : "";
   const seo = opts.seo || {};
   const description = seo.description || "CPD Lab — O'zbekistondagi ingliz tili o'qituvchilari uchun attestatsiya testlari, TKT tayyorgarligi, metodika va onlayn kurslar.";
   const canonical = seo.path ? `https://habibateacher.uz${seo.path}` : "";
@@ -2474,7 +2340,7 @@ ${canonical === "https://habibateacher.uz/" ? '<meta property="og:image" content
 <title>${h(title)}   ${h(siteBrandName())}</title>
 ${seoTags}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312b5a6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='%2303211d'%3EH%3C/text%3E%3C/svg%3E">
-<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
 <link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
 </head>
@@ -2604,7 +2470,6 @@ c.addEventListener('change', function () { b.disabled = !c.checked; });
 </script>`
 : ""
 }
-${appInstallGate}
 <script>(function(){var links=Array.prototype.slice.call(document.querySelectorAll('[data-news-nav]'));if(!links.length)return;var english=document.documentElement.lang==='en';var first=links[0];var viewer=first.getAttribute('data-news-viewer')||'guest';var key='ht_news_seen_v2_'+viewer;var ids=[];var seen=[];try{ids=JSON.parse(first.getAttribute('data-news-ids')||'[]');seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}if(!Array.isArray(ids))ids=[];if(!Array.isArray(seen))seen=[];if(location.pathname==='/news'){seen=Array.from(new Set(seen.concat(ids)));try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}}var unread=ids.filter(function(id){return seen.indexOf(id)<0}).length;links.forEach(function(link){var badge=link.querySelector('[data-news-badge]');link.classList.toggle('has-unread',unread>0);link.setAttribute('aria-label',unread?(english?unread+' new updates':'Yangiliklar, '+unread+' ta yangi xabar'):(english?'News':'Yangiliklar'));if(badge){badge.hidden=unread===0;badge.textContent=unread?String(unread):''}})})();</script>
 <script>
 (function () {
@@ -2662,30 +2527,6 @@ ${appInstallGate}
   document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && !mobileMenu.hidden) setMenu(false);
   });
-  }
-
-  function fillTelegramFields() {
-  if (!window.Telegram || !window.Telegram.WebApp) return false;
-  try {
-  var tg = window.Telegram.WebApp;
-  tg.ready();
-  var tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (tgUser && tgUser.id) {
-  var tgIdInput = document.querySelector('input[name="telegram_id"]');
-  if (tgIdInput && !tgIdInput.value) tgIdInput.value = tgUser.id;
-  var tgDataInput = document.querySelector('input[name="tg_init_data"]');
-  if (tgDataInput) tgDataInput.value = tg.initData || '';
-  }
-  return true;
-  } catch (e) {
-  return false;
-  }
-  }
-  if (!fillTelegramFields()) {
-  var tgTries = 0;
-  var tgTimer = setInterval(function () {
-  if (fillTelegramFields() || ++tgTries > 20) clearInterval(tgTimer);
-  }, 300);
   }
 
   document.querySelectorAll('[data-birth-date]').forEach(function (input) {
@@ -2975,49 +2816,7 @@ function formatSize(bytes) {
   return `${size} B`;
 }
 
-const PLATFORM_NOTIFICATION_CHAT_ID = "1216707229";
-
-function platformNotificationChatIds() {
-  return Array.from(new Set([
-    String(config.telegramChatId || process.env.TELEGRAM_CHAT_ID || "").trim(),
-    PLATFORM_NOTIFICATION_CHAT_ID
-  ].filter(Boolean)));
-}
-
-async function notifyTelegram(text, keyboard = null, force = false) {
-  if (!force && config.notifyOnFinish === false) return false;
-  const token = config.telegramBotToken || process.env.TELEGRAM_BOT_TOKEN;
-  const chatIds = platformNotificationChatIds();
-  if (!token || !chatIds.length) return false;
-  let sent = 0;
-  for (const chatId of chatIds) {
-    try {
-    const payload = {
-      chat_id: chatId,
-      text,
-      parse_mode: "HTML",
-      disable_web_page_preview: true
-    };
-    if (keyboard) payload.reply_markup = keyboard;
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(8000)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) {
-      console.error("[telegram] send failed", res.status, String(data?.description || "Telegram rejected message").slice(0, 200));
-      continue;
-    }
-    sent += 1;
-    } catch (e) {
-      console.error("[telegram] send failed", e.message);
-    }
-  }
-  console.log(`[telegram] xabar yuborildi: ${sent}/${chatIds.length}`);
-  return sent > 0;
-}
+async function notifyTelegram() { return false; }
 
 function platformPublicUrl() {
   try {
@@ -3116,16 +2915,6 @@ async function ensurePublicTunnel() {
   tunnelChild = null;
   }
   const url = await startTunnelProcess();
-  if (url && url !== current) {
-  for (const chatId of platformNotificationChatIds()) {
-    telegramApi("sendMessage", {
-      chat_id: chatId,
-      text: `" Platforma manzili yangilandi:\n${url}`,
-      disable_web_page_preview: true,
-      reply_markup: botKeyboard()
-    }).catch(() => {});
-  }
-  }
   return url || platformPublicUrl();
   } finally {
   tunnelTask = null;
@@ -3141,410 +2930,20 @@ function startTunnelWatchdog() {
   }, 120000);
 }
 
-async function telegramApi(method, payload) {
-  const token = config.telegramBotToken || process.env.TELEGRAM_BOT_TOKEN || "";
-  if (!token) {
-  console.error(`[telegram] ${method} failed: TELEGRAM_BOT_TOKEN is not configured`);
-  return { ok: false, description: "Bot token is not configured" };
-  }
-  try {
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(payload || {}),
-  signal: AbortSignal.timeout(35000)
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data || !data.ok) {
-  console.error(`[telegram] ${method} failed (${data && data.error_code || res.status}): ${String(data && data.description || "Invalid Telegram API response").slice(0, 240)}`);
-  }
-  return data;
-  } catch (e) {
-  console.error("[bot]", e.message);
-  return null;
-  }
-}
+async function notifyNewsSubscribers() { return false; }
 
-async function notifyNewsSubscribers(title, body) {
-  const cleanTitle = String(title || "").trim().slice(0, 180);
-  const cleanBody = String(body || "").trim().slice(0, 3800);
-  if (!cleanTitle || !cleanBody) return;
-  const message = `${cleanTitle}\n\n${cleanBody}`;
-  const token = config.telegramBotToken || process.env.TELEGRAM_BOT_TOKEN || "";
-  if (!token) {
-    console.error("[telegram] news broadcast skipped: bot token is not configured");
-    return;
-  }
-  const targets = new Set([
-    ...db.prepare("SELECT chat_id FROM telegram_bot_subscribers").all().map((row) => String(row.chat_id || "").trim()),
-    ...db.prepare("SELECT telegram_id FROM users WHERE telegram_id IS NOT NULL AND telegram_id <> ''").all().map((row) => String(row.telegram_id || "").trim()),
-    ...platformNotificationChatIds()
-  ].filter(Boolean));
-  if (!targets.size) {
-    console.error("[telegram] news broadcast skipped: no bot subscribers or linked Telegram users");
-    return;
-  }
-  let sent = 0;
-  for (const chatId of targets) {
-    const result = await telegramApi("sendMessage", { chat_id: chatId, text: message });
-    if (result && result.ok) sent += 1;
-    await new Promise((resolve) => setTimeout(resolve, 80));
-  }
-  console.log(`[telegram] news broadcast finished: ${sent}/${targets.size} delivered`);
-}
-
-async function sendLoginCode(chatId, code) {
-  const response = await telegramApi("sendMessage", {
-    chat_id: chatId,
-    text: `<b>Kirish kodi</b>\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Nusxalash uchun kodni bosing.`,
-    parse_mode: "HTML",
-    reply_markup: { inline_keyboard: [[{ text: "Nusxalash", copy_text: { text: code } }]] }
-  });
-  return Boolean(response && response.ok);
-}
-
-function telegramDuelKeyboard(path) {
-  const base = platformPublicUrl();
-  if (!base) return null;
-  const url = base + path;
-  return { inline_keyboard: [[{ text: "Brauzerda ochish", url }]] };
-}
+async function sendUserMessage() { return false; }
+async function notifyTournamentMatchPlayers() { return false; }
 
 function duelPlayerLabel(userId, fallback = "O'quvchi") {
-  const player = db.prepare("SELECT name, telegram_username FROM users WHERE id = ?").get(userId);
+  const player = db.prepare("SELECT name FROM users WHERE id = ?").get(userId);
   if (!player) return h(fallback);
-  const username = String(player.telegram_username || "").replace(/^@+/, "").trim();
   const firstName = String(player.name || fallback).trim().split(/\s+/)[0] || fallback;
-  return `${h(firstName)}${username ? ` (@${h(username)})` : ""}`;
+  return h(firstName);
 }
 
-function telegramPublicName(name, username = "", fallback = "O'quvchi") {
-  const firstName = String(name || fallback).trim().split(/\s+/)[0] || fallback;
-  const cleanUsername = String(username || "").replace(/^@+/, "").trim();
-  return `${h(firstName)}${cleanUsername ? ` (@${h(cleanUsername)})` : ""}`;
-}
-
-async function sendUserMessage(userId, text, path) {
-  const user = db.prepare("SELECT telegram_id FROM users WHERE id = ?").get(userId);
-  if (!user || !user.telegram_id) return false;
-  const keyboard = telegramDuelKeyboard(path);
-  const payload = {
-  chat_id: user.telegram_id,
-  text,
-  parse_mode: "HTML",
-  disable_web_page_preview: true
-  };
-  if (keyboard) payload.reply_markup = keyboard;
-  let data = await telegramApi("sendMessage", payload);
-  return !!(data && data.ok);
-}
-
-async function notifyTournamentMatchPlayers(tournamentId, round, matchId = null, phase = "ready") {
-  const tournament = db.prepare("SELECT * FROM tournaments WHERE id = ?").get(tournamentId);
-  if (!tournament) return;
-  const matches = db
-.prepare(
-  `SELECT m.*, u1.name AS p1name, u1.telegram_username AS p1username,
-  u2.name AS p2name, u2.telegram_username AS p2username
-  FROM tournament_matches m
-  LEFT JOIN users u1 ON u1.id = m.p1
-  LEFT JOIN users u2 ON u2.id = m.p2
-  WHERE m.tournament_id = ? AND m.round = ? AND m.status = 'ready' ${matchId ? "AND m.id = ?" : ""}`
-  )
-.all(...(matchId ? [tournamentId, round, matchId] : [tournamentId, round]));
-  for (const match of matches) {
-  const label = tournamentRoundName(tournament.size, round);
-  for (const playerId of [match.p1, match.p2]) {
-  if (!playerId) continue;
-  const flag = `tour_${phase}_${match.id}_${playerId}`;
-  if (metaGet(flag, "") === "1") continue;
-  metaSet(flag, "1");
-  const opponentName = playerId === match.p1 ? match.p2name : match.p1name;
-  const opponentUsername = playerId === match.p1 ? match.p2username : match.p1username;
-  const opponent = `${h(String(opponentName || "?").trim().split(/\s+/)[0])}${opponentUsername ? ` (@${h(opponentUsername)})` : ""}`;
-  await sendUserMessage(
-  playerId,
-  `${phase === "reminder" ? "⏳ <b>Duelga 5 daqiqa qoldi!</b>" : phase === "started" ? "🔔 <b>Duel boshlandi!</b>" : `🏆 <b>${label} juftligi tayyor</b>`}\n${phase === "started" ? "30 daqiqa ichida kiring." : ""}\nRaqibingiz: <b>${opponent}</b>\nKitobning tanlangan betlaridan 15 ta savol. Har savolga 60 soniya.`,
-  `/duel/tournament/match/${match.id}`
-  );
-  }
-  }
-}
-
-function botKeyboard() {
-  const url = platformPublicUrl();
-  if (!url) return null;
-  return { inline_keyboard: [[{ text: "Brauzerda ochish", url }]] };
-}
-
-async function sendBotWelcome(chatId, name) {
-  const url = platformPublicUrl();
-  if (!url) {
-  await telegramApi("sendMessage", {
-  chat_id: chatId,
-  text: "Platforma manzili hali sozlanmagan. Administrator bilan bog'laning."
-  });
-  return;
-  }
-  await telegramApi("sendMessage", {
-  chat_id: chatId,
-  text: `Assalomu alaykum${name ? `, ${name}`: ""}!\n\nCPD Lab — ingliz tili o'qituvchilarini imtihonga tayyorlov platformasi. Platformani brauzerda ochish uchun pastdagi tugmani bosing.`,
-  parse_mode: "HTML",
-  disable_web_page_preview: true,
-  reply_markup: botKeyboard()
-  });
-}
-
-async function handleDuelInviteStart(chatId, rawCode) {
-  const code = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  const duel = getDuel(code);
-  if (!duel || duel.status !== "waiting" || duel.opponent_id) {
-    await telegramApi("sendMessage", { chat_id: chatId, text: "Bu duel taklifi eskirgan yoki raqib topilgan. Platformada yangi duel yarating." });
-    return;
-  }
-  const creator = db.prepare("SELECT id, name, telegram_id, telegram_username FROM users WHERE id = ?").get(duel.creator_id);
-  const creatorChatId = resolveTelegramChatId(creator);
-  if (!creator || !creatorChatId || String(creatorChatId) !== String(chatId)) {
-    await telegramApi("sendMessage", {
-      chat_id: chatId,
-      text: "Telegram akkauntingiz CPD Lab profilingizga ulanmagan. Platformada ko'rsatilgan Telegram username yoki ID ni tekshirib, botga /start yuboring."
-    });
-    return;
-  }
-  const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(code)}`;
-  const response = await telegramApi("sendMessage", {
-    chat_id: chatId,
-    text: `Duel tayyor, ${String(creator.name || "o'quvchi").trim().split(/\s+/)[0]}${creator.telegram_username ? ` (@${creator.telegram_username})` : ""}! Raqibingizni kontaktlardan tanlang.`,
-    reply_markup: {
-      inline_keyboard: [
-        [{
-          text: "Telegram kontaktini tanlash",
-          switch_inline_query_chosen_chat: { query: `duel_${code}`, allow_user_chats: true }
-        }],
-        [{ text: "Brauzerda ochish", url: duelUrl }]
-      ]
-    },
-    disable_web_page_preview: true
-  });
-  if (!response || !response.ok) {
-    await telegramApi("sendMessage", {
-      chat_id: chatId,
-      text: `Taklif havolasi: ${duelUrl}\nBot kontakt tanlashi ishlamasa, @BotFather orqali botning Inline Mode sozlamasini yoqing.`,
-      disable_web_page_preview: true
-    });
-  }
-}
-
-async function handleDuelInlineQuery(inlineQuery) {
-  const match = String(inlineQuery.query || "").trim().match(/^duel_([A-Z0-9]{6})$/i);
-  const results = [];
-  if (match) {
-    const code = match[1].toUpperCase();
-    const duel = getDuel(code);
-    const creator = duel && db.prepare("SELECT id, telegram_id, telegram_username FROM users WHERE id = ?").get(duel.creator_id);
-    const creatorChatId = resolveTelegramChatId(creator);
-    if (
-      duel && duel.status === "waiting" && !duel.opponent_id && creator &&
-      String(creatorChatId || "") === String(inlineQuery.from?.id || "")
-    ) {
-      const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(code)}`;
-      const questionCount = Math.min(15, Number(duel.total_questions) || 15);
-      const creatorLabel = duelPlayerLabel(duel.creator_id);
-      const inviteText = `⚔️ <b>${creatorLabel}</b> sizni CPD Lab'da duelga chaqiryapti!\n\n📚 Test: <b>${h(duel.lesson_title || "Duel testlari")}</b>\n🔢 Savollar: ${questionCount}\n\nTaklifni qabul qilish uchun brauzerda oching.`;
-      results.push({
-        type: "article",
-        id: `duel_${code}`,
-        title: `${String(duel.creator_name || "O'quvchi").trim().split(/\s+/)[0]}${creator.telegram_username ? ` (@${creator.telegram_username})` : ""} sizni duelga chaqiryapti`,
-        description: `${duel.lesson_title || "Duel testlari"} · ${questionCount} ta savol`,
-        input_message_content: {
-          message_text: inviteText,
-          parse_mode: "HTML",
-          disable_web_page_preview: true
-        },
-        reply_markup: {
-          inline_keyboard: [[{ text: "Brauzerda ochish", url: duelUrl }]]
-        }
-      });
-    }
-  }
-  await telegramApi("answerInlineQuery", {
-    inline_query_id: inlineQuery.id,
-    results,
-    cache_time: 0,
-    is_personal: true
-  });
-}
-
-async function handleBotUpdate(update) {
-  if (update.inline_query) {
-    await handleDuelInlineQuery(update.inline_query);
-    return;
-  }
-  const message = update.message || update.edited_message;
-  if (!message) return;
-  const chatId = message.chat?.id;
-  const text = String(message.text || "").trim();
-  const name = message.from?.first_name || "";
-  if (!chatId) return;
-  const fromUsername = String(message.from?.username || "").trim().toLowerCase();
-  if (fromUsername) {
-    db.prepare(
-      "INSERT INTO telegram_users (username, chat_id, updated_at) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET chat_id = excluded.chat_id, updated_at = excluded.updated_at"
-    ).run(fromUsername, String(chatId), nowISO());
-    const pending = db
-      .prepare(
-        "SELECT id FROM users WHERE telegram_username = ? COLLATE NOCASE AND (telegram_id IS NULL OR telegram_id = '')"
-      )
-      .get(fromUsername);
-    if (pending) {
-      db.prepare("UPDATE users SET telegram_id = ? WHERE id = ?").run(String(chatId), pending.id);
-    }
-  }
-  const parts = text.split(/\s+/);
-  const cmd = parts[0].toLowerCase().replace(/@.*$/, "");
-  const payload = parts[1] || "";
-
-  if (cmd === "/start") {
-    db.prepare("INSERT INTO telegram_bot_subscribers (chat_id, started_at) VALUES (?, ?) ON CONFLICT(chat_id) DO NOTHING")
-      .run(String(chatId), nowISO());
-  }
-
-  if ((cmd === "/start" || cmd === "/login") && payload.startsWith("login_")) {
-    await handleTelegramLoginLink(chatId, payload.slice(6), message.from);
-    return;
-  }
-
-  if (cmd === "/start" && payload.startsWith("register_")) {
-    const token = payload.slice("register_".length);
-    const link = db.prepare("SELECT * FROM registration_links WHERE token = ? AND used = 0").get(token);
-    if (!link || Number(link.expires_at) < Date.now()) {
-      await telegramApi("sendMessage", { chat_id: chatId, text: "Tasdiqlash havolasi eskirgan. Ro'yxatdan o'tish sahifasini qayta ochib, botga yana /start bosing." });
-      return;
-    }
-    db.prepare("UPDATE registration_links SET chat_id = ? WHERE token = ? AND used = 0").run(String(chatId), token);
-    await telegramApi("sendMessage", { chat_id: chatId, text: "✅ Botga /start bosdingiz. Endi ro'yxatdan o'tish sahifasiga qayting — Telegram tasdiqlandi." });
-    return;
-  }
-
-  if (cmd === "/start" && payload.startsWith("duel_")) {
-    await handleDuelInviteStart(chatId, payload.slice(5));
-    return;
-  }
-
-  if (cmd === "/start" || cmd === "/platform" || cmd === "/kirish") {
-  if (!(await publicUrlAlive(platformPublicUrl()))) {
-  try {
-  fs.writeFileSync(path.join(DATA_DIR, "restart-tunnel.flag"), "1", "utf8");
-  } catch (e) {}
-  for (let i = 0; i < 10; i += 1) {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-  if (await publicUrlAlive(platformPublicUrl())) break;
-  }
-  }
-  await sendBotWelcome(chatId, name);
-  return;
-  }
-  if (cmd === "/myid") {
-  await telegramApi("sendMessage", {
-  chat_id: chatId,
-  text: `Sizning Telegram ID: ${chatId}`
-  });
-  return;
-  }
-  if (cmd === "/help") {
-  await telegramApi("sendMessage", {
-  chat_id: chatId,
-  text: "Buyruqlar:\n/start   platformaga kirish\n/myid   Telegram ID\n/help   yordam"
-  });
-  return;
-  }
-  await sendBotWelcome(chatId, name);
-}
-
-async function handleTelegramLoginLink(chatId, token, from) {
-  const link = db.prepare("SELECT * FROM login_links WHERE token = ?").get(token);
-  if (!link || Number(link.used) === 1 || Number(link.expires_at) < Date.now()) {
-    await telegramApi("sendMessage", {
-      chat_id: chatId,
-      text: "Havola eskirgan. Saytga qaytib, qaytadan urinib ko'ring."
-    });
-    return;
-  }
-  const userRow = findUserByPhone(link.phone, "id, name");
-  if (!userRow) {
-    await telegramApi("sendMessage", {
-      chat_id: chatId,
-      text: "Bu telefon raqam bo'yicha akkaunt topilmadi. Saytda ro'yxatdan o'ting."
-    });
-    return;
-  }
-  const username = String(from?.username || "").trim().toLowerCase();
-  const code = String(randomInt(100000, 1000000));
-  if (!(await sendLoginCode(chatId, code))) {
-    db.prepare("UPDATE login_links SET send_error = 'telegram_send_failed' WHERE token = ?").run(token);
-    return;
-  }
-  db.prepare("UPDATE login_links SET chat_id = ?, used = 1, send_error = '' WHERE token = ?").run(String(chatId), token);
-  db.prepare("UPDATE users SET telegram_id = ? WHERE id = ?").run(String(chatId), userRow.id);
-  if (username) {
-    db.prepare(
-      "INSERT INTO telegram_users (username, chat_id, updated_at) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET chat_id = excluded.chat_id, updated_at = excluded.updated_at"
-    ).run(username, String(chatId), nowISO());
-  }
-  db.prepare(
-    `INSERT INTO login_codes (phone, code_hash, expires_at, attempts, created_at)
-     VALUES (?, ?, ?, 0, ?)
-     ON CONFLICT(phone) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, created_at = excluded.created_at`
-  ).run(link.phone, loginCodeHash(link.phone, code), Date.now() + 5 * 60 * 1000, nowISO());
-}
-
-function startPlatformBot() {
-  const token = config.telegramBotToken || process.env.TELEGRAM_BOT_TOKEN || "";
-  if (!token) {
-  console.error("[bot] not started: TELEGRAM_BOT_TOKEN is not configured");
-  return;
-  }
-  let offset = Number(metaGet("bot_offset", "0")) || 0;
-  const loop = async () => {
-  const identity = await telegramApi("getMe", {});
-  if (!identity || !identity.ok) {
-  console.error("[bot] stopped: Telegram rejected the bot token; check TELEGRAM_BOT_TOKEN in the service variables");
-  return;
-  }
-  const webhook = await telegramApi("getWebhookInfo", {});
-  if (webhook && webhook.ok && webhook.result && webhook.result.url) {
-  console.error("[bot] stopped: a Telegram webhook is active; disable it before this app can poll updates");
-  return;
-  }
-  console.log(`[bot] @${identity.result.username} connected`);
-  while (true) {
-  try {
-  const params = new URLSearchParams({
-    timeout: "25",
-    offset: String(offset),
-    allowed_updates: JSON.stringify(["message", "inline_query"])
-  });
-  const res = await fetch(
-  `https://api.telegram.org/bot${token}/getUpdates?${params}`,
-  { signal: AbortSignal.timeout(35000) }
-  );
-  const data = await res.json().catch(() => null);
-  if (data && data.ok && Array.isArray(data.result)) {
-  for (const update of data.result) {
-  offset = update.update_id + 1;
-  metaSet("bot_offset", offset);
-  await handleBotUpdate(update);
-  }
-  } else {
-  console.error(`[bot] getUpdates failed (${data && data.error_code || res.status}): ${String(data && data.description || "Invalid Telegram API response").slice(0, 240)}`);
-  }
-  } catch (e) {
-  console.error("[bot]", e.message);
-  }
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-  }
-  };
-  loop();
+function displayPlayerName(name, username = "", fallback = "O'quvchi") {
+  return h(String(name || fallback).trim().split(/\s+/)[0] || fallback);
 }
 
 function testResultStats(lessonId, category = "") {
@@ -3833,10 +3232,7 @@ function duelRoomPage(duel, user) {
 
   let action = "";
   if (duel.status === "waiting" || !duel.opponent_id) {
-  const botInvite = config.telegramBotToken && config.telegramBotUsername;
-  const inviteUrl = botInvite
-    ? duelBotStartLink(duel.code)
-    : duelTelegramShareUrl(duel.code, duel.creator_name || user.name);
+  const inviteUrl = duelTelegramShareUrl(duel.code, duel.creator_name || user.name);
   const duelUrl = `${platformPublicUrl() || "https://habibateacher.uz"}/duel/${encodeURIComponent(duel.code)}`;
   action = `<div class="duel-invite card">
   <span class="eyebrow">Taklif kodi</span>
@@ -3845,9 +3241,8 @@ function duelRoomPage(duel, user) {
   <button class="btn btn-sm" type="button" data-copy="${h(duel.code)}">Nusxalash</button>
   <button class="btn btn-sm" type="button" data-copy="${h(duelUrl)}">Havolani nusxalash</button>
   </div>
-  ${isCreator ? `<a class="btn btn-primary duel-invite-telegram" href="${h(inviteUrl)}" target="_blank" rel="noopener">${botInvite ? "Telegram botda raqibni tanlash" : "Telegramda raqibni tanlash"} &#8599;</a>` : ""}
-  <p class="muted small">${botInvite ? "Telegram bot kontakt tanlash oynasini ochadi. Taklif xabarini yuborish uchun Telegram'da bot natijasini tanlang." : "Telegram ulashish oynasida do'stingizni tanlab taklif havolasini yuboring."}</p>
-  ${isCreator && !botInvite ? `<p class="muted small duel-bot-note">Bot nomi va tokeni sozlangach, taklif bot nomidan yuboriladi.</p>` : ""}
+  ${isCreator ? `<a class="btn btn-primary duel-invite-telegram" href="${h(inviteUrl)}" target="_blank" rel="noopener">Telegramda raqibni taklif qilish &#8599;</a>` : ""}
+  <p class="muted small">Taklif havolasini do'stingizga yuboring.</p>
   ${
   isCreator
   ? `<form method="post" action="/duel/${h(duel.code)}/delete" onsubmit="return confirm(document.documentElement.lang==='en'?'Cancel this duel?':'Duel bekor qilinsinmi?')">
@@ -3866,9 +3261,8 @@ function duelRoomPage(duel, user) {
   action = `<div class="duel-result ${winner === user.id ? "win": winner ? "lose": "draw"}">
   <span class="duel-result-ico">${winner === user.id ? "x ": winner ? "x ": "x"}</span>
   <h2>${verdict}</h2>
-  <p class="muted">${
-  winner ? `G'olib: <b>${h(winner === duel.creator_id ? duel.creator_name: duel.opponent_name)}</b>`: "Ikkalangiz teng natija ko'rsatdingiz."
-  }</p>
+  <p class="muted">${winner ? `G'olib: <b>${h(winner === duel.creator_id ? duel.creator_name: duel.opponent_name)}</b>`: "Ikkalangiz teng natija ko'rsatdingiz."}</p>
+  <div class="duel-scores"><p>${h(duel.creator_name)}: jami ${creatorPlay.total}, to'g'ri ${creatorPlay.correct}, xato ${Math.max(0, creatorPlay.total - creatorPlay.correct)}</p><p>${h(duel.opponent_name)}: jami ${opponentPlay.total}, to'g'ri ${opponentPlay.correct}, xato ${Math.max(0, opponentPlay.total - opponentPlay.correct)}</p></div>
   <div class="actions">
   <a class="btn btn-primary" href="/duel">Yangi duel</a>
   <a class="btn btn-ghost" href="/attestation">Testlarga o'tish</a>
@@ -3878,9 +3272,7 @@ function duelRoomPage(duel, user) {
   action = `<div class="duel-wait">
   <span class="duel-spinner"></span>
   <h2>Raqib natijasi kutilmoqda</h2>
-  <p class="muted">Sizning natijangiz: <b>${myPlay.correct}/${myPlay.total}</b>. ${Math.round(
-  myPlay.elapsed_ms / 1000
-  )} soniya</p>
+  <p class="muted">Jami ${myPlay.total} ta javob: ${myPlay.correct} ta to'g'ri, ${Math.max(0, myPlay.total - myPlay.correct)} ta xato. ${Math.round(myPlay.elapsed_ms / 1000)} soniya</p>
   <a class="btn btn-ghost" href="/duel">Duel sahifasi</a>
   </div>`;
   } else {
@@ -4529,8 +3921,8 @@ function tournamentPairingLines(tournamentId, round) {
   const rows = db
 .prepare(
   `SELECT m.slot, m.p1, m.p2, m.winner, m.status,
-  u1.name AS p1name, u1.telegram_username AS p1username,
-  u2.name AS p2name, u2.telegram_username AS p2username
+  u1.name AS p1name,
+  u2.name AS p2name
   FROM tournament_matches m
   LEFT JOIN users u1 ON u1.id = m.p1
   LEFT JOIN users u2 ON u2.id = m.p2
@@ -4541,8 +3933,8 @@ function tournamentPairingLines(tournamentId, round) {
   if (!rows.length) return "Juftliklar hali tayyor emas.";
   return rows
 .map((m, i) => {
-  const a = m.p1name ? telegramPublicName(m.p1name, m.p1username) : " ";
-  const b = m.p2name ? telegramPublicName(m.p2name, m.p2username) : "raqib yo'q";
+  const a = m.p1name ? displayPlayerName(m.p1name) : " ";
+  const b = m.p2name ? displayPlayerName(m.p2name) : "raqib yo'q";
   return `${i + 1}. ${a} vs ${b}`;
   })
 .join("\n");
@@ -4569,7 +3961,7 @@ ${tournamentPairingLines(tournament.id, 1)}
 Duelni ochish: /duel/tournament`;
   await notifyTelegram(
   text,
-  telegramDuelKeyboard(`/duel/tournament?g=${tournament.group_no}`, "Turnirni ochish")
+  null
   );
 }
 
@@ -4583,7 +3975,7 @@ ${tournamentPairingLines(tournament.id, round)}
 Duelni ochish: /duel/tournament`;
   await notifyTelegram(
   text,
-  telegramDuelKeyboard(`/duel/tournament?g=${tournament.group_no}`, "Turnirni ochish")
+  null
   );
 }
 
@@ -4596,8 +3988,8 @@ async function sendTournamentWinner(tournament) {
   await notifyTelegram(`<b>Bugungi duel kubogi</b>\nFinal hali yakunlanmagan. 22:00 gacha davom etadi.`);
   return;
   }
-  const winner = db.prepare("SELECT name, telegram_username FROM users WHERE id = ?").get(final.winner);
-  await notifyTelegram(`<b>Bugungi duel kubogi g'olibi: ${telegramPublicName(winner?.name, winner?.telegram_username, "?")}!</b>
+  const winner = db.prepare("SELECT name FROM users WHERE id = ?").get(final.winner);
+  await notifyTelegram(`<b>Bugungi duel kubogi g'olibi: ${displayPlayerName(winner?.name, "?")}!</b>
 ${h(tournament.day)}
 
 Tabriklaymiz! Keyingi kubok   keyingi ish kuni, juftlar 09:00 da, duellar 10:00 dan.`);
@@ -4680,9 +4072,9 @@ async function tournamentTick() {
   const winnerId = await closeTournament(tournament);
   metaSet(flag("closed"), "1");
   if (winnerId) {
-  const winner = db.prepare("SELECT name, telegram_username FROM users WHERE id = ?").get(winnerId);
+  const winner = db.prepare("SELECT name FROM users WHERE id = ?").get(winnerId);
   await notifyTelegram(
-  `<b>Kunlik duel yakunlandi${label}</b>\nG'olib: <b>${telegramPublicName(winner?.name, winner?.telegram_username, "?")}</b>\n22:00 da turnir yopildi.`
+  `<b>Kunlik duel yakunlandi${label}</b>\nG'olib: <b>${displayPlayerName(winner?.name, "?")}</b>\n22:00 da turnir yopildi.`
   );
   } else {
   await notifyTelegram(
@@ -4732,167 +4124,15 @@ function activeUserIdsToday(day) {
 function tournamentWinnerToday(day) {
   const final = db
 .prepare(
-  `SELECT m.winner, u.name, u.telegram_username FROM tournament_matches m
+  `SELECT m.winner, u.name FROM tournament_matches m
   JOIN tournaments t ON t.id = m.tournament_id
   LEFT JOIN users u ON u.id = m.winner
   WHERE t.day = ? AND m.winner IS NOT NULL
   ORDER BY t.group_no DESC, m.round DESC LIMIT 1`
   )
 .get(day);
-  return final && final.name ? telegramPublicName(final.name, final.telegram_username): "";
+  return final && final.name ? displayPlayerName(final.name): "";
 }
-
-async function reminderStep(key, at, handler) {
-  const clock = tashkentClock();
-  if (clock.minutes < at || clock.minutes > at + 90) return;
-  const flag = `rem_${clock.day}_${key}`;
-  if (metaGet(flag) === "1") return;
-  metaSet(flag, "1");
-  await handler(clock.day);
-}
-
-async function reminderTick() {
-  const clock = tashkentClock();
-  const day = clock.day;
-  const telegramUsers = db
-.prepare("SELECT id, name, telegram_id, telegram_username FROM users WHERE telegram_id IS NOT NULL AND telegram_id <> ''")
-.all();
-  if (!telegramUsers.length) return;
-
-  const send = async (list, textFor, path, label) => {
-  for (const user of list) {
-  await sendUserMessage(user.id, textFor(user), path, label).catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 80));
-  }
-  };
-
-  await reminderStep("09", 540, async () => {
-  const active = activeUserIdsToday(day);
-  const list = telegramUsers.filter((u) => !active.has(u.id));
-  if (!list.length) return;
-  await send(
-  list,
-  (u) => `<b>Assalomu alaykum, ${telegramPublicName(u.name, u.telegram_username)}!</b>\n\nBugungi bosqich boshlandi va soat <b>22:00</b> gacha davom etadi.\nBugun allaqachon <b>${active.size}</b> kishi qatnashdi.\n\nBosqichni hoziroq boshlang!`,
-  "/duel/tournament",
-  "Bosqichni boshlash"
-  );
-  });
-
-  await reminderStep("12", 720, async () => {
-  const active = activeUserIdsToday(day);
-  const list = telegramUsers.filter((u) => !active.has(u.id));
-  if (!list.length) return;
-  await send(
-  list,
-  (u) => `<b>${telegramPublicName(u.name, u.telegram_username)}</b>, bugun hali qatnashmadingiz.\n\nBosqich <b>22:00</b> gacha ochiq.\nBugun <b>${active.size}</b> kishi allaqachon qatnashdi.\n\nVaqtni boy bermang!`,
-  "/duel/tournament",
-  "Bosqichni ochish"
-  );
-  });
-
-  await reminderStep("21", 1260, async () => {
-  const active = activeUserIdsToday(day);
-  const list = telegramUsers.filter((u) => !active.has(u.id));
-  if (!list.length) return;
-  await send(
-  list,
-  (u) => `<b>${telegramPublicName(u.name, u.telegram_username)}</b>, bugungi bosqich hali bajarilmagan!\n\nBosqich <b>22:00</b> da yopiladi — atigi <b>1 soat</b> qoldi.\nBugun <b>${active.size}</b> kishi qatnashdi.\n\nHoziroq qo'shiling!`,
-  "/duel/tournament",
-  "Bosqichni ochish"
-  );
-  });
-
-  await reminderStep("18", 1081, async () => {
-  const active = activeUserIdsToday(day);
-  const winner = tournamentWinnerToday(day);
-  const weekly = new Date(`${day}T12:00:00+05:00`).getUTCDay() === 0;
-  await send(
-  telegramUsers,
-  (u) =>
-  `<b>Kun yakunlandi.</b>\n\nBugun <b>${active.size}</b> kishi qatnashdi.${
-  winner ? `\nKun g'olibi: <b>${winner}</b>`: ""
-  }\n\n${
-  weekly
-  ? "Hafta yakunlandi. <b>Dushanba 09:00</b> da yangi hafta boshlanadi. Qaytib keling!"
-: "Ertaga <b>09:00</b> da yangi bosqich boshlanadi. Qaytib keling!"
-  }`,
-  "/leaderboard",
-  "Natijalarni ko'rish"
-  );
-  });
-}
-
-async function engagementTick() {
-  const clock = tashkentClock();
-  const day = clock.day;
-
-  /* Dars tugatmaganlarga kunlik eslatma */
-  await reminderStep("lesson", 1140, async () => {
-    const { start, end } = dayRange(day);
-    const doneToday = new Set(
-      db
-        .prepare("SELECT DISTINCT user_id FROM progress WHERE completed_at >= ? AND completed_at < ?")
-        .all(start, end)
-        .map((r) => r.user_id)
-    );
-    const list = db
-      .prepare("SELECT id, name FROM users WHERE telegram_id IS NOT NULL AND telegram_id <> ''")
-      .all()
-      .filter((u) => !doneToday.has(u.id));
-    for (const user of list) {
-      await sendUserMessage(
-        user.id,
-        `<b>${h(user.name)}</b>, bugun hali dars tugatmadingiz.\n\nBugungi rejani bajaring — yangi dars va testlar sizni kutmoqda.`,
-        "/dashboard",
-        "Darsni boshlash"
-      ).catch(() => {});
-      await new Promise((resolve) => setTimeout(resolve, 80));
-    }
-  });
-
-  /* 3 kundan ortiq kirmaganlarga haftalik eslatma */
-  await reminderStep("inactive", 600, async () => {
-    const inactiveCutoff = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString();
-    const nudgeCutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-    const list = db
-      .prepare(
-        `SELECT id, name FROM users
-         WHERE telegram_id IS NOT NULL AND telegram_id <> ''
-         AND COALESCE(NULLIF(last_login_at, ''), created_at) < ?
-         AND (last_nudge_at IS NULL OR last_nudge_at = '' OR last_nudge_at < ?)`
-      )
-      .all(inactiveCutoff, nudgeCutoff);
-    for (const user of list) {
-      db.prepare("UPDATE users SET last_nudge_at = ? WHERE id = ?").run(nowISO(), user.id);
-      await sendUserMessage(
-        user.id,
-        `<b>${h(user.name)}</b>, sizni sog'indik!\n\nOxirgi kirishdan 3 kundan ko'proq vaqt o'tdi. Bugungi darsni davom ettiring.`,
-        "/dashboard",
-        "Davom ettirish"
-      ).catch(() => {});
-      await new Promise((resolve) => setTimeout(resolve, 80));
-    }
-  });
-}
-
-function startEngagementScheduler() {
-  setTimeout(() => {
-    engagementTick().catch((e) => console.error("[engage]", e.message));
-  }, 20000);
-  setInterval(() => {
-    engagementTick().catch((e) => console.error("[engage]", e.message));
-  }, 60 * 1000);
-}
-
-function startReminderScheduler() {
-  setTimeout(() => {
-  reminderTick().catch((e) => console.error("[rem]", e.message));
-  }, 15000);
-  setInterval(() => {
-  reminderTick().catch((e) => console.error("[rem]", e.message));
-  }, 60 * 1000);
-}
-
 
 function dashboardTestSequence(userId) {
   const tests = db.prepare(
@@ -5094,7 +4334,7 @@ function dashboardPage(user) {
           <h1>${h(copy.dashboard_greeting_prefix)} ${h(user.name.split(" ")[0])}! <span aria-hidden="true">&#128075;</span></h1>
           <p class="lead">${h(copy.dashboard_welcome_lead)}</p>
         </div>
-        <div class="dash-welcome-actions"><div class="dash-streak"><span aria-hidden="true">&#128293;</span><div><b>${streak}</b><small>${h(copy.dashboard_streak_label)}</small></div></div><button class="dash-install dash-refresh" type="button" data-app-refresh aria-label="${h(copy.dashboard_refresh_aria)}" title="${h(copy.dashboard_refresh_help)}"><span aria-hidden="true">&#8635;</span> ${h(copy.dashboard_refresh_label)}</button><button class="dash-install" id="installApp" type="button" aria-label="${h(copy.dashboard_install_aria)}"><span aria-hidden="true">&#8681;</span> ${h(copy.dashboard_install_label)}</button></div>
+        <div class="dash-welcome-actions"><div class="dash-streak"><span aria-hidden="true">&#128293;</span><div><b>${streak}</b><small>${h(copy.dashboard_streak_label)}</small></div></div><button class="dash-install dash-refresh" type="button" data-app-refresh aria-label="${h(copy.dashboard_refresh_aria)}" title="${h(copy.dashboard_refresh_help)}"><span aria-hidden="true">&#8635;</span> ${h(copy.dashboard_refresh_label)}</button></div>
       </div>
       ${siteCopyExtraMarkup("dashboard")}
     </div>
@@ -5134,33 +4374,6 @@ function dashboardPage(user) {
         var nextBoundary = minutesNow < 12 * 60 ? 12 * 60 : 24 * 60;
         var refreshIn = (nextBoundary - minutesNow) * 60 * 1000 - tashkentNow.getUTCSeconds() * 1000 - tashkentNow.getUTCMilliseconds();
         window.setTimeout(function () { window.location.reload(); }, Math.max(250, refreshIn));
-        var installButton = document.getElementById('installApp');
-        var installPrompt = null;
-        var installMessages = {
-          uz: { installed: ${JSON.stringify(copy.dashboard_install_ready)}, help: ${JSON.stringify(copy.dashboard_install_help)} },
-          en: { installed: "The app is already installed.", help: "Open your browser menu and choose Install app or Add to Home screen." }
-        };
-        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js?v=26').catch(function () {});
-        window.addEventListener('beforeinstallprompt', function (event) {
-          event.preventDefault();
-          installPrompt = event;
-          if (installButton) installButton.classList.add('is-ready');
-        });
-        if (installButton) installButton.addEventListener('click', async function () {
-          var msg = installMessages[document.documentElement.lang] || installMessages.uz;
-          if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-            alert(msg.installed);
-            return;
-          }
-          if (!installPrompt) {
-            alert(msg.help);
-            return;
-          }
-          var promptEvent = installPrompt;
-          installPrompt = null;
-          await promptEvent.prompt();
-          await promptEvent.userChoice;
-        });
         var grid = document.getElementById('dlGrid');
         var pager = document.getElementById('dlPager');
         var search = document.getElementById('dlSearch');
@@ -5239,7 +4452,6 @@ function duelDashboardPage(user, error = "") {
 
   const poolCount = Number(tournamentTest()?.pool_count || 0);
   const poolReady = poolCount >= TOURNAMENT_QUESTIONS;
-  const botReady = !!(config.telegramBotToken && config.telegramBotUsername);
 
   const rows = db
 .prepare(
@@ -5315,16 +4527,15 @@ function duelDashboardPage(user, error = "") {
   <div class="duel-actions">
   <div class="card duel-create">
   <h2>Yangi duel</h2>
-  <p class="muted small">${poolReady ? `Duel testlaridan ${TOURNAMENT_QUESTIONS} ta matnsiz savol tasodifiy tanlanadi. Raqibni Telegramda tanlaysiz.` : "Duel uchun kamida 15 ta matnsiz savol kerak."}</p>
+  <p class="muted small">${poolReady ? `Duel uchun ${TOURNAMENT_QUESTIONS} ta savol tasodifiy tanlanadi. Do'stingizni kod yoki havola bilan taklif qiling.` : "Duel uchun kamida 15 ta matnsiz savol kerak."}</p>
   <form method="post" action="/duel/create" class="form">
   <div class="field"><div class="duel-pool">Duel testlari: <b>${poolCount}</b> ta · duelda <b>${poolReady ? TOURNAMENT_QUESTIONS : 0}</b> ta</div></div>
-  <button class="btn btn-primary" type="submit" ${poolReady ? "": "disabled title=\"Duel savollari yuklanmagan\""}>${poolReady ? "Duel yaratish va Telegramga o'tish &#9876;" : "Duel savollari yuklanmagan"}</button>
+  <button class="btn btn-primary" type="submit" ${poolReady ? "": "disabled title=\"Duel savollari yuklanmagan\""}>${poolReady ? "Duel yaratish &#9876;" : "Duel savollari yuklanmagan"}</button>
   </form>
-  ${!botReady ? `<p class="muted small duel-bot-note">Botdan yuborish uchun Railway'da <code>TELEGRAM_BOT_TOKEN</code> va <code>TELEGRAM_BOT_USERNAME</code> sozlanishi kerak. Hozircha Telegram ulashish oynasi ochiladi.</p>` : ""}
   </div>
   <div class="card duel-join">
   <h2>Kod bilan kirish</h2>
-  <p class="muted small">Do'stingiz bergan 6 xonali kodni kiriting.</p>
+  <p class="muted small">Do'stingiz yuborgan duel kodini kiriting.</p>
   <form method="post" action="/duel/join" class="form">
   <div class="field"><input name="code" maxlength="6" placeholder="A1B2C3" required style="text-transform:uppercase;letter-spacing:.18em;font-weight:700"></div>
   <button class="btn btn-ghost" type="submit">Qo'shilish</button>
@@ -5481,7 +4692,7 @@ function testDocument({ title, body }) {  return `<!DOCTYPE html>
 <meta name="theme-color" content="#080611">
 <title>${h(title)}   ${h(siteBrandName())}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231e40af'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3EH%3C/text%3E%3C/svg%3E">
-<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
 <link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
 </head>
@@ -6162,7 +5373,7 @@ const server = http.createServer(async (req, res) => {
   "Kirish kodini kiriting.",
   `<form method="post" action="/access" class="form">
   <input type="hidden" name="next" value="${h(next)}">
-  <div class="field"><label>Kirish kodi</label><input name="code" type="password" inputmode="numeric" required autofocus placeholder=""></div>
+  <div class="field"><label>Kirish kodi</label><input name="code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus placeholder="0000"></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
   </form>`
   );
@@ -6191,7 +5402,7 @@ const server = http.createServer(async (req, res) => {
   `${alertBox("Kirish kodi noto'g'ri.")}
   <form method="post" action="/access" class="form">
   <input type="hidden" name="next" value="${h(next)}">
-  <div class="field"><label>Kirish kodi</label><input name="code" type="password" inputmode="numeric" required autofocus></div>
+  <div class="field"><label>Kirish kodi</label><input name="code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
   </form>`
   );
@@ -6575,17 +5786,11 @@ const server = http.createServer(async (req, res) => {
   if (method === "GET") {
   const next = safeNext(url.searchParams.get("next"));
   const duelInvite = /^\/duel\/[A-Z0-9]{6}$/i.test(next);
-  const registrationToken = randomBytes(18).toString("hex");
-  db.prepare("INSERT INTO registration_links (token, created_at, expires_at) VALUES (?, ?, ?)").run(registrationToken, nowISO(), Date.now() + 30 * 60 * 1000);
   const body = authCard(
   "Ro'yxatdan o'tish",
   duelInvite ? "Duelga qo'shilish uchun ma'lumotlaringizni kiriting." : "Ma'lumotlaringizni kiriting va yangi parol yarating.",
-  `<form method="post" action="/register" class="form" autocomplete="on" aria-describedby="registerTelegramHelp">
+  `<form method="post" action="/register" class="form" autocomplete="on">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
-  <input type="hidden" name="registration_token" value="${registrationToken}">
-  <input type="hidden" name="tg_init_data" value="">
-  <p class="muted" id="registerTelegramHelp"><strong>1-qadam: Telegramda tasdiqlang.</strong> Botni oching va Start tugmasini bosing. Bot tasdiqlagach, shu sahifaga qaytib, formani yakunlang. Bu qadam majburiy.</p>
-  <div class="field"><a class="btn btn-primary" href="${h(botStartLink(`register_${registrationToken}`))}" target="_blank" rel="noopener">🤖 Telegram botga o'tish va /start bosish</a></div>
   <div class="field"><label>Ismingiz</label><input name="name" required maxlength="40" autocomplete="off" placeholder="Ism..."></div>
   <div class="field"><label>Familiyangiz</label><input name="surname" required maxlength="60" autocomplete="off" placeholder="Familiya..."></div>
   <div class="field"><label>Otangizning ismi (otchestvo)</label><input name="father_name" required maxlength="60" autocomplete="off" placeholder="Otasining ismi..."></div>
@@ -6614,11 +5819,6 @@ const server = http.createServer(async (req, res) => {
   const password = String(fields.password || "");
   const passwordError = passwordPolicyError(password);
   const passwordConfirm = String(fields.password_confirm || "");
-  const registrationToken = String(fields.registration_token || "").trim();
-  const tgUser = telegramUserFromInitData(fields.tg_init_data);
-  const registrationLink = db.prepare("SELECT * FROM registration_links WHERE token = ? AND used = 0").get(registrationToken);
-  const telegramId = registrationLink && Number(registrationLink.expires_at) >= Date.now() ? String(registrationLink.chat_id || "") : String(tgUser && tgUser.id || "");
-  const telegramUsername = normalizeTelegramUsername(tgUser && tgUser.username);
 
   let error = "";
   if (!/^[\p{L}\s'-]{2,}$/u.test(firstName)) error = "Ismni to'g'ri kiriting.";
@@ -6628,11 +5828,6 @@ const server = http.createServer(async (req, res) => {
   else if (!validPhoneInput(fields.phone) || !validPhone(phone)) error = "Telefon raqami faqat 9 ta raqamdan iborat bo'lishi kerak.";
   else if (passwordError) error = passwordError;
   else if (password !== passwordConfirm) error = "Parollar bir xil emas. Qayta tekshiring.";
-  else if (!telegramId) error = `Ro'yxatdan o'tishdan oldin botga /start bosing, botdan tasdiq xabari kelgach shu sahifaga qayting.`;
-  else if (telegramId && db.prepare("SELECT 1 FROM users WHERE telegram_id = ?").get(telegramId))
-  error = "Bu Telegram ID allaqachon ro'yxatdan o'tgan. Bir ID   bitta akkaunt.";
-  else if (telegramUsername && db.prepare("SELECT 1 FROM users WHERE telegram_username = ? COLLATE NOCASE").get(telegramUsername))
-  error = "Bu Telegram username allaqachon ro'yxatdan o'tgan.";
   else if (findUserByPhone(phone, "id"))
   error = "Bu telefon raqam allaqachon ro'yxatdan o'tgan.";
 
@@ -6641,12 +5836,8 @@ const server = http.createServer(async (req, res) => {
   "Ro'yxatdan o'tish",
   duelInvite ? "Duelga qo'shilish uchun ma'lumotlaringizni kiriting." : "Ma'lumotlaringizni tekshirib, ro'yxatdan o'ting.",
   `${alertBox(error)}
-  <form method="post" action="/register" class="form" autocomplete="on" aria-describedby="registerTelegramHelp">
+  <form method="post" action="/register" class="form" autocomplete="on">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
-  <input type="hidden" name="registration_token" value="${h(registrationToken)}">
-  <input type="hidden" name="tg_init_data" value="">
-  <p class="muted" id="registerTelegramHelp"><strong>1-qadam: Telegramda tasdiqlang.</strong> Botni oching va Start tugmasini bosing. Bot tasdiqlagach, shu sahifaga qaytib, formani yakunlang. Bu qadam majburiy.</p>
-  <div class="field"><a class="btn btn-primary" href="${h(botStartLink(`register_${registrationToken}`))}" target="_blank" rel="noopener">🤖 Telegram botga o'tish va /start bosish</a></div>
   <div class="field"><label>Ismingiz</label><input name="name" value="${h(firstName)}" required maxlength="40" autocomplete="off"></div>
   <div class="field"><label>Familiyangiz</label><input name="surname" value="${h(surname)}" required maxlength="60" autocomplete="off"></div>
   <div class="field"><label>Otangizning ismi (otchestvo)</label><input name="father_name" value="${h(fatherName)}" required maxlength="60" autocomplete="off"></div>
@@ -6665,189 +5856,17 @@ const server = http.createServer(async (req, res) => {
 
   const info = db
 .prepare(
-  "INSERT INTO users (name, surname, father_name, birth_date, phone, pass, telegram_id, telegram_username, created_at, is_author) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN lower(? || ' ' || ? || ' ' || ?) LIKE '%habiba%qoraboyeva%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%qoraboyeva%habiba%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%habiba%mo''minjonovna%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%mo''minjonovna%habiba%' THEN 1 ELSE 0 END)"
+  "INSERT INTO users (name, surname, father_name, birth_date, phone, pass, created_at, is_author) VALUES (?, ?, ?, ?, ?, ?, ?, CASE WHEN lower(? || ' ' || ? || ' ' || ?) LIKE '%habiba%qoraboyeva%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%qoraboyeva%habiba%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%habiba%mo''minjonovna%' OR lower(? || ' ' || ? || ' ' || ?) LIKE '%mo''minjonovna%habiba%' THEN 1 ELSE 0 END)"
 )
-.run(fullName, surname, fatherName, birthDate, phone, hashPassword(password), telegramId || null, telegramUsername || null, nowISO(), fullName, surname, fatherName, fullName, surname, fatherName, fullName, surname, fatherName, fullName, surname, fatherName);
-  db.prepare("UPDATE registration_links SET used = 1 WHERE token = ?").run(registrationToken);
+.run(fullName, surname, fatherName, birthDate, phone, hashPassword(password), nowISO(), fullName, surname, fatherName, fullName, surname, fatherName, fullName, surname, fatherName, fullName, surname, fatherName);
   createUserSession(res, Number(info.lastInsertRowid), req);
   createDeviceSession(res, Number(info.lastInsertRowid), req);
   logUserActivity(info.lastInsertRowid, "Ro'yxatdan o'tdi");
-  notifyTelegram(
-    `<b>Yangi ro'yxatdan o'tish</b>\nIsm: ${h(fullName)}\nTelefon: ${h(phone)}\nTelegram: ${h(
-      telegramUsername ? "@" + telegramUsername : telegramId || "ulanmagan"
-    )}\nVaqt: ${new Date().toLocaleString("uz-UZ")}`,
-    null,
-    true
-  ).catch(() => {});
   redirect(res, next || "/dashboard?registered=1");
   return;
   }
 
-  /* ---------------------------------------------------------- password reset */
-  if (p === "/login/reset" && method === "GET") {
-  const step = url.searchParams.get("step") === "verify" ? "verify" : "phone";
-  const phoneRaw = formatLocalPhone(url.searchParams.get("phone") || "");
-  const err = String(url.searchParams.get("err") || "");
-  const alerts = {
-    phone: "Telefon raqamini to'g'ri kiriting.",
-    notfound: "Bu telefon raqam bilan akkaunt topilmadi.",
-    telegram: "Avval ulangan Telegram botga /start yuboring, keyin parolni tiklashni qayta boshlang.",
-    sendcode: "Telegram tasdiqlash kodini yubora olmadi. Botni ochib /start bosing va qayta urinib ko'ring.",
-    wrong: "Tasdiqlash kodi noto'g'ri. Qayta kiriting.",
-    expired: "Kod muddati tugadi. Yangi kod so'rang.",
-    blocked: "Urinishlar ko'p bo'ldi. Yangi kod so'rang.",
-    updated: "Parol yangilandi. Endi yangi parol bilan kiring."
-  };
-  const body = `<section class="login-modern"><div class="login-card">
-    <h1 class="login-title">Parolni tiklash</h1>
-    <p class="login-sub">Telefoningizga ulangan Telegram bot orqali parolni tiklang.</p>
-    ${alerts[err] ? alertBox(alerts[err], err === "updated" ? "success" : "error") : ""}
-    ${err === "telegram" || err === "sendcode" ? `<p class="center-actions"><a class="btn btn-ghost" href="${h(botLink())}" target="_blank" rel="noopener">Telegram botni ochish</a></p>` : ""}
-    ${step === "verify" ? `<form method="post" action="/login/reset/verify" class="login-form">
-      <input type="hidden" name="phone" value="${h(phoneRaw)}">
-      <p class="login-sub"><b>${h(phoneRaw)}</b> raqamiga ulangan botga 6 xonali kod yuborildi.</p>
-      <div class="field"><label>Tasdiqlash kodi</label><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="123456" required></div>
-      <button class="btn-continue" type="submit">Tasdiqlash</button>
-    </form><form method="post" action="/login/reset/start" class="login-resend"><input type="hidden" name="phone" value="${h(phoneRaw)}"><button class="link" type="submit">Kodni qayta yuborish</button></form>`
-    : `<form method="post" action="/login/reset/start" class="login-form">
-      <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(phoneRaw)}" inputmode="tel" maxlength="17" autocomplete="tel-national" placeholder="+998 90 123 45 67" required></div>
-      <button class="btn-continue" type="submit">Telegramga kod yuborish</button>
-    </form>`}
-    <p class="alt"><a href="/login?pw=1${phoneRaw ? `&phone=${encodeURIComponent(phoneRaw)}` : ""}">Kirishga qaytish</a></p>
-  </div></section>`;
-  send(res, 200, layout({ title: "Parolni tiklash", body }));
-  return;
-  }
-
-  if (p === "/login/reset/start" && method === "POST") {
-  const phone = normalizePhone(fields.phone);
-  if (!validPhoneInput(fields.phone) || !validPhone(phone)) return redirect(res, "/login/reset?err=phone");
-  const row = findUserByPhone(phone, "id, phone, telegram_id, telegram_username, is_blocked");
-  if (!row) return redirect(res, "/login/reset?err=notfound");
-  if (Number(row.is_blocked)) return redirect(res, "/login/reset?err=blocked");
-  const chatId = resolveTelegramChatId(row);
-  if (!chatId) return redirect(res, "/login/reset?err=telegram");
-  const currentCode = db.prepare("SELECT created_at FROM login_codes WHERE phone = ?").get(phone);
-  if (currentCode && Date.now() - Date.parse(currentCode.created_at) < 30000) {
-    return redirect(res, `/login/reset?step=verify&phone=${encodeURIComponent(formatLocalPhone(phone))}`);
-  }
-  const code = String(randomInt(100000, 1000000));
-  if (!(await sendLoginCode(chatId, code))) return redirect(res, "/login/reset?err=sendcode");
-  db.prepare(`INSERT INTO login_codes (phone, code_hash, expires_at, attempts, created_at)
-    VALUES (?, ?, ?, 0, ?)
-    ON CONFLICT(phone) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, created_at = excluded.created_at`
-  ).run(phone, loginCodeHash(phone, code), Date.now() + 5 * 60 * 1000, nowISO());
-  return redirect(res, `/login/reset?step=verify&phone=${encodeURIComponent(formatLocalPhone(phone))}`);
-  }
-
-  if (p === "/login/reset/verify" && method === "POST") {
-  const phone = normalizePhone(fields.phone);
-  const code = String(fields.code || "").replace(/\D/g, "");
-  const back = `/login/reset?step=verify&phone=${encodeURIComponent(formatLocalPhone(phone))}`;
-  if (!validPhone(phone)) return redirect(res, "/login/reset?err=phone");
-  const userRow = findUserByPhone(phone, "id, telegram_id, telegram_username, is_blocked");
-  const codeRow = db.prepare("SELECT * FROM login_codes WHERE phone = ?").get(phone);
-  if (!codeRow || codeRow.expires_at < Date.now()) {
-    if (codeRow) db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-    return redirect(res, `${back}&err=expired`);
-  }
-  if (codeRow.attempts >= 5) {
-    db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-    return redirect(res, `${back}&err=blocked`);
-  }
-  if (!userRow || Number(userRow.is_blocked)) return redirect(res, "/login/reset?err=notfound");
-  if (!/^\d{6}$/.test(code) || !safeEqual(loginCodeHash(phone, code), codeRow.code_hash)) {
-    db.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE phone = ?").run(phone);
-    return redirect(res, `${back}&err=wrong`);
-  }
-  const resetToken = randomBytes(32).toString("hex");
-  db.prepare("UPDATE login_codes SET code_hash = ?, expires_at = ?, attempts = 0, created_at = ? WHERE phone = ?")
-    .run(loginCodeHash(phone, resetToken), Date.now() + 10 * 60 * 1000, nowISO(), phone);
-  send(res, 200, layout({ title: "Yangi parol", body: resetPasswordForm(phone, resetToken), noindex: true }));
-  return;
-  }
-
-  if (p === "/login/reset/password" && method === "POST") {
-  const phone = normalizePhone(fields.phone);
-  const resetToken = String(fields.reset_token || "");
-  const password = String(fields.password || "");
-  const passwordConfirm = String(fields.password_confirm || "");
-  const codeRow = validPhone(phone) ? db.prepare("SELECT * FROM login_codes WHERE phone = ?").get(phone) : null;
-  if (!codeRow || codeRow.expires_at < Date.now()) {
-    if (codeRow) db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-    return redirect(res, "/login/reset?err=expired");
-  }
-  if (codeRow.attempts >= 5) {
-    db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-    return redirect(res, "/login/reset?err=blocked");
-  }
-  if (!/^[a-f0-9]{64}$/i.test(resetToken) || !safeEqual(loginCodeHash(phone, resetToken), codeRow.code_hash)) {
-    db.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE phone = ?").run(phone);
-    send(res, 400, layout({ title: "Yangi parol", body: resetPasswordForm(formatLocalPhone(phone), resetToken, "Tiklash havolasi noto'g'ri. Qayta urinib ko'ring."), noindex: true }));
-    return;
-  }
-  const userRow = findUserByPhone(phone, "id, is_blocked");
-  if (!userRow || Number(userRow.is_blocked)) return redirect(res, "/login/reset?err=notfound");
-  const policyError = passwordPolicyError(password);
-  if (policyError || password !== passwordConfirm) {
-    const error = policyError || "Parollar bir xil emas. Qayta tekshiring.";
-    send(res, 400, layout({ title: "Yangi parol", body: resetPasswordForm(formatLocalPhone(phone), resetToken, error), noindex: true }));
-    return;
-  }
-  db.prepare("UPDATE users SET pass = ?, password_failures = 0 WHERE id = ?").run(hashPassword(password), userRow.id);
-  db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-  return redirect(res, "/login/reset?err=updated");
-  }
-
   /* -------------------------------------------------------------- login */
-  if (p === "/login/start" && method === "POST") {
-  const startNext = safeNext(fields.next || url.searchParams.get("next"));
-  const startNextJoin = startNext ? `&next=${encodeURIComponent(startNext)}` : "";
-  const phone = formatLocalPhone(fields.phone);
-  return redirect(res, `/login?pw=1&phone=${encodeURIComponent(phone)}${startNextJoin}`);
-  }
-
-  if (p === "/login/verify" && method === "POST") {
-  const verifyNext = safeNext(fields.next);
-  const verifyNextJoin = verifyNext ? `&next=${encodeURIComponent(verifyNext)}` : "";
-  const phone = normalizePhone(fields.phone);
-  const code = String(fields.code || "").replace(/\D/g, "");
-  const back = `/login?step=3&phone=${encodeURIComponent(phone)}${verifyNextJoin}`;
-  const row = db.prepare("SELECT * FROM login_codes WHERE phone = ?").get(phone);
-  if (!row || row.expires_at < Date.now()) {
-  if (row) db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-  return redirect(res, `${back}&err=expired`);
-  }
-  if (row.attempts >= 5) {
-  db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-  return redirect(res, `${back}&err=blocked`);
-  }
-  if (!/^\d{6}$/.test(code) || loginCodeHash(phone, code) !== row.code_hash) {
-  db.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE phone = ?").run(phone);
-  return redirect(res, `${back}&err=wrong`);
-  }
-  db.prepare("DELETE FROM login_codes WHERE phone = ?").run(phone);
-  const userRow = findUserByPhone(phone, "id, is_blocked");
-  if (!userRow) return redirect(res, "/login?err=notfound");
-  if (Number(userRow.is_blocked)) return redirect(res, "/login?err=blocked");
-  clearFailures(clientIp(req));
-  createUserSession(res, userRow.id, req);
-  createDeviceSession(res, userRow.id, req);
-  return redirect(res, verifyNext || "/dashboard");
-  }
-
-  if (p === "/login/link-status" && method === "GET") {
-  const token = String(url.searchParams.get("token") || "");
-  const row = db.prepare("SELECT chat_id, expires_at, send_error FROM login_links WHERE token = ?").get(token);
-  const linked = Boolean(row && row.chat_id && Number(row.expires_at) > Date.now());
-  res.writeHead(200, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store"
-  });
-  res.end(JSON.stringify({ linked, error: Boolean(row && row.send_error) }));
-  return;
-  }
-
   if (p === "/login") {
   const pageNext = safeNext(url.searchParams.get("next"));
   if (!user) {
@@ -6868,159 +5887,24 @@ const server = http.createServer(async (req, res) => {
   if (user) return redirect(res, pageNext || "/attestation");
 
   if (method === "GET") {
-  const step = 1;
   const phoneRaw = formatLocalPhone(url.searchParams.get("phone") || "");
   const err = String(url.searchParams.get("err") || "");
-  const pwMode = true;
   const nextQs = pageNext ? `?next=${encodeURIComponent(pageNext)}` : "";
-  const nextJoin = pageNext ? `&next=${encodeURIComponent(pageNext)}` : "";
-  const passwordAction = `/login?pw=1${nextJoin}`;
-  const nextHidden = pageNext ? `<input type="hidden" name="next" value="${h(pageNext)}">` : "";
-  const steps = `
-  <div class="login-steps">
-  <a class="login-step${step === 1 ? " active" : ""}" href="/login${nextQs}">
-  <span class="login-step-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5L17 13l4 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3Z"/></svg></span>
-  <b>Telefon</b>
-  </a>
-  <span class="login-step${step === 2 ? " active" : ""}">
-  <span class="login-step-ico"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l5 2 2 6 3-4 5 3z"/></svg></span>
-  <b>Telegram</b>
-  </span>
-  <span class="login-step${step === 3 ? " active" : ""}">
-  <span class="login-step-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/></svg></span>
-  <b>Kod</b>
-  </span>
-  </div>`;
-
-  let stepHtml = "";
-  if (step === 1) {
-  stepHtml = `
-  <h1 class="login-title">Kirish</h1>
-  <p class="login-sub">Telefon raqamingizni kiriting</p>
-  ${err === "phone" ? alertBox("+998 dan keyin telefon raqamining 9 ta raqamini kiriting.", "error") : ""}
-  ${err === "notfound" ? alertBox("Bu raqam ro'yxatdan o'tmagan.", "error") : ""}
-  ${err === "blocked" ? alertBox("Akkauntga kirish vaqtincha cheklangan. Administrator bilan bog'laning.", "error") : ""}
-  ${err === "notelegram" ? alertBox("Bu akkauntga Telegram bog'lanmagan. Parol bilan kiring.", "error") : ""}
-  ${err === "startbot" ? alertBox("Avval Telegram botga /start yozing. Shundan keyin kirish kodi shu botga keladi.", "error") : ""}
-  ${err === "sendcode" ? alertBox("Telegram bot kirish kodini yubora olmadi. Telegram akkauntingizda botni ochib /start bosing yoki parol bilan kiring.", "error") : ""}
-  ${err === "startbot" ? `<div class="actions" style="margin-bottom:16px"><a class="btn btn-primary" href="${botLink()}" target="_blank" rel="noopener">Botni ochish</a></div>` : ""}
-  ${pwMode ? `
-  <form method="post" action="${h(passwordAction)}" class="login-form">
-  ${nextHidden}
-  <div class="phone-wrap">
-  <span class="phone-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5L17 13l4 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3Z"/></svg></span>
-  <span class="phone-prefix">+998</span><input id="phoneInput" name="phone" value="${h(phoneRaw)}" required inputmode="numeric" maxlength="12" placeholder="90 123 45 67" autocomplete="username">
-  </div>
-  <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
-  <button class="btn-continue" type="submit">Kirish <span>&rarr;</span></button>
-  </form>
-  ` : `
-  <form method="post" action="/login/start" class="login-form">
-  ${nextHidden}
-  <div class="phone-wrap">
-  <span class="phone-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5L17 13l4 1.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3Z"/></svg></span>
-  <span class="phone-prefix">+998</span><input id="phoneInput" name="phone" value="${h(phoneRaw)}" required inputmode="numeric" maxlength="12" placeholder="90 123 45 67" autocomplete="username">
-  </div>
-  <button class="btn-continue" type="submit">Davom etish <span>&rarr;</span></button>
-  </form>
-  `}
-  ${(err === "notelegram" || err === "startbot" || err === "sendcode") && !pwMode ? `<p class="alt"><a href="/login?pw=1&phone=${encodeURIComponent(phoneRaw)}${nextJoin}">Parol bilan kirish</a></p>` : ""}
-  <script>
-  (function () {
-  var el = document.getElementById('phoneInput');
-  if (!el || el.dataset.bound) return;
-  el.dataset.bound = '1';
-  function formatPhone() {
-  var d = el.value.replace(/\\D/g, '');
-  if (d.indexOf('998') === 0) d = d.slice(3);
-  else if (d.length === 10 && d.indexOf('8') === 0) d = d.slice(1);
-  d = d.slice(0, 9);
-  var out = '';
-  if (d.length) out += d.slice(0, 2);
-  if (d.length > 2) out += ' ' + d.slice(2, 5);
-  if (d.length > 5) out += ' ' + d.slice(5, 7);
-  if (d.length > 7) out += ' ' + d.slice(7, 9);
-  el.value = out;
-  }
-  el.addEventListener('input', formatPhone);
-  formatPhone();
-  })();
-  </script>`;
-  } else if (step === 2) {
-  const linkToken = String(url.searchParams.get("link") || "");
-  const nextStep = `/login?step=3&phone=${encodeURIComponent(phoneRaw)}${nextJoin}`;
-  if (linkToken) {
-  stepHtml = `
-  <h1 class="login-title">Telegramni ulash</h1>
-  <p class="login-sub">Quyidagi tugma orqali botni oching va <b>Start</b> ni bosing. Kirish kodi shu botga keladi.</p>
-  <a class="btn-continue" href="${botStartLink("login_" + linkToken)}" target="_blank" rel="noopener">Botni ochish &rarr;</a>
-  <p class="login-sub" style="margin-top:14px">Botda Start bosilgach, bu sahifa avtomatik kod kiritish qadamiga o'tadi.</p>
-  <a class="login-next" href="${nextStep}">Kodni kiritish</a>
-  <script>
-  (function () {
-  var token = ${JSON.stringify(linkToken)};
-  var next = ${JSON.stringify(nextStep)};
-  var failed = ${JSON.stringify(`/login?err=sendcode&phone=${encodeURIComponent(phoneRaw)}${nextJoin}`)};
-  var timer = setInterval(function () {
-  fetch('/login/link-status?token=' + encodeURIComponent(token))
-  .then(function (r) { return r.json(); })
-  .then(function (d) {
-  if (d && d.error) {
-  clearInterval(timer);
-  location.href = failed;
-  return;
-  }
-  if (d && d.linked) {
-  clearInterval(timer);
-  location.href = next;
-  }
-  })
-  .catch(function () {});
-  }, 3000);
-  })();
-  </script>`;
-  } else {
-  stepHtml = `
-  <h1 class="login-title">Botga kelgan kodni kiriting</h1>
-  <p class="login-sub"><b>${h(phoneRaw)}</b> raqamiga bog'langan Telegram botga 6 xonali kod yuborildi. Kodni nusxalab, keyingi qadamda kiriting.</p>
-  <a class="btn-continue" href="${nextStep}">Kodni kiritish &rarr;</a>
-  <a class="login-next" href="${botLink()}" target="_blank" rel="noopener">Botni ochish</a>
-  <form method="post" action="/login/start" class="login-resend">
-  <input type="hidden" name="phone" value="${h(phoneRaw)}">
-  ${nextHidden}
-  <button class="link" type="submit">Kodni qayta yuborish</button>
-  </form>`;
-  }
-  } else {
-  stepHtml = `
-  <h1 class="login-title">Kodni kiriting</h1>
-  <p class="login-sub">Telegramdan kelgan 6 xonali kod</p>
-  ${err === "wrong" ? alertBox("Kod noto'g'ri. Qayta urinib ko'ring.", "error") : ""}
-  ${err === "expired" ? alertBox("Kod muddati tugagan. Qayta yuboring.", "error") : ""}
-  ${err === "blocked" ? alertBox("Juda ko'p urinish. Yangi kod oling.", "error") : ""}
-  <form method="post" action="/login/verify" class="login-form">
-  <input type="hidden" name="phone" value="${h(phoneRaw)}">
-  ${nextHidden}
-  <div class="field"><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code" class="code-input"></div>
-  <button class="btn-continue" type="submit">Kirish <span>&rarr;</span></button>
-  </form>
-  <form method="post" action="/login/start" class="login-resend">
-  <input type="hidden" name="phone" value="${h(phoneRaw)}">
-  ${nextHidden}
-  <button class="link" type="submit">Kodni qayta yuborish</button>
-  </form>`;
-  }
-
-  const body = `
-  <section class="login-modern">
-  <div class="login-card">
-  ${steps}
-  ${stepHtml}
-  <p class="login-terms"><a href="/terms">Foydalanish shartlari</a></p>
-  <p class="login-reg">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p>
-  <div class="login-admin"><span>Admin sifatida kirish?</span> <a href="/admin/login">Admin panel</a></div>
-  </div>
-  </section>`;
+  const body = authCard(
+    "Kirish",
+    "Telefon raqamingiz va parolingizni kiriting.",
+    `${err === "phone" ? alertBox("+998 dan keyin telefon raqamining 9 ta raqamini kiriting.", "error") : ""}
+    ${err === "notfound" ? alertBox("Bu raqam ro'yxatdan o'tmagan.", "error") : ""}
+    ${err === "blocked" ? alertBox("Akkauntga kirish vaqtincha cheklangan. Administrator bilan bog'laning.", "error") : ""}
+    <form method="post" action="/login?pw=1${pageNext ? `&next=${encodeURIComponent(pageNext)}` : ""}" class="form">
+    ${pageNext ? `<input type="hidden" name="next" value="${h(pageNext)}">` : ""}
+    <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(phoneRaw)}" inputmode="tel" autocomplete="username" required></div>
+    <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
+    <button class="btn btn-primary" type="submit">Kirish</button>
+    </form>`,
+    `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p><p class="alt">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p>`,
+    "/"
+  );
   send(res, 200, layout({ title: "Kirish", body }));
   return;
   }
@@ -7055,10 +5939,9 @@ const server = http.createServer(async (req, res) => {
   "Kirish",
   "Telefon va parolingizni kiriting.",
   `${alertBox("Telefon yoki parol noto'g'ri.")}
-  ${failures >= 5 ? `<p class="alt"><a href="/login/reset?phone=${encodeURIComponent(formatLocalPhone(phone))}">Parolni unutdingizmi? Parolni tiklash</a></p>` : ""}
+  ${failures >= 5 ? `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p>` : ""}
   <form method="post" action="/login?pw=1${next ? `&next=${encodeURIComponent(next)}` : ""}" class="form">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
-  <input type="hidden" name="tg_init_data" value="">
   <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(fields.phone || "")}" required></div>
   <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
@@ -7071,46 +5954,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   db.prepare("UPDATE users SET password_failures = 0 WHERE id = ?").run(row.id);
-  const tgUser = telegramUserFromInitData(fields.tg_init_data);
-  if (tgUser && tgUser.id) {
-  const telegramId = String(tgUser.id);
-  if (row.telegram_id && String(row.telegram_id) !== telegramId) {
-  send(
-  res,
-  403,
-  layout({
-  title: "Kirish",
-  body: authCard(
-  "Kirish",
-  "Telegram ID mos kelmadi.",
-  `${alertBox("Bu akkaunt boshqa Telegram ID ga bog'langan.")}<a class="btn btn-primary" href="/login">Qayta kirish</a>`
-  )
-  })
-  );
-  return;
-  }
-  if (!row.telegram_id) {
-  const taken = db.prepare("SELECT 1 FROM users WHERE telegram_id = ? AND id != ?").get(telegramId, row.id);
-  if (taken) {
-  send(
-  res,
-  403,
-  layout({
-  title: "Kirish",
-  body: authCard(
-  "Kirish",
-  "Telegram ID band.",
-  `${alertBox("Bu Telegram ID boshqa akkauntga bog'langan. Bir ID   bitta akkaunt.")}<a class="btn btn-primary" href="/login">Qayta kirish</a>`
-  )
-  })
-  );
-  return;
-  }
-  db.prepare("UPDATE users SET telegram_id = ? WHERE id = ?").run(telegramId, row.id);
-  row.telegram_id = telegramId;
-  }
-  }
-
   clearFailures(ip);
   createUserSession(res, row.id, req);
   createDeviceSession(res, row.id, req);
@@ -7394,12 +6237,7 @@ const server = http.createServer(async (req, res) => {
     "INSERT OR IGNORE INTO duel_questions (duel_id, question_id, position) VALUES (?, ?, ?)"
   );
   picked.forEach((q, i) => insertQ.run(duelId, q.id, i + 1));
-  const botInviteLink = config.telegramBotToken ? duelBotStartLink(code) : "";
-  if (botInviteLink) {
-    redirect(res, botInviteLink);
-  } else {
-    redirect(res, duelTelegramShareUrl(code, user.name));
-  }
+  redirect(res, `/duel/${code}`);
   return;
   }
 
@@ -7561,8 +6399,8 @@ const server = http.createServer(async (req, res) => {
   "UPDATE tournament_matches SET winner = ?, status = 'finished', finished_at = ? WHERE id = ?"
   ).run(winner, nowISO(), match.id);
   propagateTournament(tournament.id);
-  const winnerUser = db.prepare("SELECT name, telegram_username FROM users WHERE id = ?").get(winner);
-  const winnerName = telegramPublicName(winnerUser?.name, winnerUser?.telegram_username, "?");
+  const winnerUser = db.prepare("SELECT name FROM users WHERE id = ?").get(winner);
+  const winnerName = displayPlayerName(winnerUser?.name, "?");
   notifyTelegram(
   `<b>Kunlik duel</b>\n${h(tournament.day)}. ${tournamentRoundName(
   tournament.size,
@@ -7752,7 +6590,7 @@ const server = http.createServer(async (req, res) => {
   ]) {
   sendUserMessage(
   playerId,
-  `<b>Duel yakunlandi</b>\nNatija: <b>${verdictFor(own, other)}</b>\nSiz: ${own.correct}/${own.total}\nRaqib: ${other.correct}/${other.total}`,
+  `<b>Duel yakunlandi</b>\nNatija: <b>${verdictFor(own, other)}</b>\nSiz: jami ${own.total}, to'g'ri ${own.correct}, xato ${Math.max(0, own.total-own.correct)}\nRaqib: jami ${other.total}, to'g'ri ${other.correct}, xato ${Math.max(0, other.total-other.correct)}`,
   `/duel/${duel.code}`,
   "Natijani ko'rish"
   ).catch(() => {});
@@ -7915,7 +6753,7 @@ const server = http.createServer(async (req, res) => {
   const maxScore = Number(lesson.max_score) || 0;
   const shown = maxScore > 0 ? `${Math.round((score / 100) * maxScore)} / ${maxScore}`: `${score}%`;
   notifyTelegram(
-  `<b>Test yakunlandi</b>\n${telegramPublicName(user.name, user.telegram_username)}\n${h(
+  `<b>Test yakunlandi</b>\n${displayPlayerName(user.name)}\n${h(
   lesson.title
   )}\nNatija: <b>${score}%</b> (${shown})\n${new Date().toLocaleString("uz-UZ")}`
   ).catch(() => {});
@@ -9179,7 +8017,7 @@ const server = http.createServer(async (req, res) => {
     groups.push({ id: "dashboard", title: "Kabinet", fields: [
       ["dashboard_page_title", "Sahifa nomi"], ["dashboard_registered_notice", "Ro'yxatdan o'tganlik xabari"], ["dashboard_quote_title", "Bugungi hikmat sarlavhasi"], ["dashboard_quote_override", "Hikmat matni o'rniga (ixtiyoriy)"], ["dashboard_quote_source", "Hikmat manbasi"],
       ["dashboard_greeting_eyebrow", "Xush kelibsiz yozuvi"], ["dashboard_greeting_prefix", "Salomlashish so'zi"], ["dashboard_welcome_lead", "Kabinet kirish tavsifi"],
-      ["dashboard_streak_label", "Kunlik streak yozuvi"], ["dashboard_refresh_label", "Yangilash tugmasi"], ["dashboard_refresh_aria", "Yangilash tugmasi uchun yordamchi matn"], ["dashboard_refresh_help", "Yangilash izohi"], ["dashboard_install_label", "Ilovani o'rnatish tugmasi"], ["dashboard_install_aria", "Ilova tugmasi uchun yordamchi matn"], ["dashboard_install_ready", "Ilova o'rnatilgan xabari"], ["dashboard_install_help", "Ilovani o'rnatish bo'yicha yordam"],
+      ["dashboard_streak_label", "Kunlik streak yozuvi"], ["dashboard_refresh_label", "Yangilash tugmasi"], ["dashboard_refresh_aria", "Yangilash tugmasi uchun yordamchi matn"], ["dashboard_refresh_help", "Yangilash izohi"],
       ["dashboard_done_title", "Barcha testlar tugaganda sarlavha"], ["dashboard_done_description", "Barcha testlar tugaganda tavsif"], ["dashboard_plan_required", "Tarif talab qilinadi yozuvi"], ["dashboard_next_test", "Keyingi test yozuvi"], ["dashboard_open_access", "Kirishni ochish yozuvi"],
       ["dashboard_completed", "Yakunlangan yozuvi"], ["dashboard_progress_title", "Testlar jarayoni"], ["dashboard_test_unit", "Test birligi"], ["dashboard_progress_encouragement", "Jarayon uchun ruhlantiruvchi yozuv"], ["dashboard_first_test_hint", "Birinchi test uchun yozuv"],
       ["dashboard_rank_position", "Guruhdagi o'rin yozuvi"], ["dashboard_achievements", "Yutuqlar yozuvi"], ["dashboard_group_ranking", "Guruh reytingi sarlavhasi"], ["dashboard_active_results", "Faol o'quvchilar tavsifi"], ["dashboard_weekly", "Haftalik tugma"],
@@ -9318,7 +8156,7 @@ const server = http.createServer(async (req, res) => {
   if (action === "author") {
     db.prepare("UPDATE users SET is_author = CASE WHEN is_author = 1 THEN 0 ELSE 1 END WHERE id = ?").run(studentId);
   } else if (action === "delete") {
-    const target = db.prepare("SELECT id, phone, telegram_id, telegram_username FROM users WHERE id = ?").get(studentId);
+    const target = db.prepare("SELECT id, phone FROM users WHERE id = ?").get(studentId);
     if (target) {
       db.exec("BEGIN IMMEDIATE");
       try {
@@ -9335,10 +8173,6 @@ const server = http.createServer(async (req, res) => {
         db.prepare("DELETE FROM tournament_starts WHERE user_id = ?").run(studentId);
         db.prepare("UPDATE tournament_matches SET p1 = CASE WHEN p1 = ? THEN NULL ELSE p1 END, p2 = CASE WHEN p2 = ? THEN NULL ELSE p2 END, winner = CASE WHEN winner = ? THEN NULL ELSE winner END, status = CASE WHEN p1 = ? OR p2 = ? THEN 'pending' ELSE status END, s1 = CASE WHEN p1 = ? OR p2 = ? THEN NULL ELSE s1 END, s2 = CASE WHEN p1 = ? OR p2 = ? THEN NULL ELSE s2 END, t1 = CASE WHEN p1 = ? OR p2 = ? THEN NULL ELSE t1 END, t2 = CASE WHEN p1 = ? OR p2 = ? THEN NULL ELSE t2 END, finished_at = CASE WHEN p1 = ? OR p2 = ? THEN NULL ELSE finished_at END WHERE p1 = ? OR p2 = ? OR winner = ?").run(...Array(18).fill(studentId));
         for (const table of ["sessions", "device_sessions", "progress", "enrollments", "purchases", "likes", "video_watch", "test_attempts", "plan_subscriptions", "payment_requests", "tournament_entries", "user_activity"]) db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(studentId);
-        db.prepare("DELETE FROM login_codes WHERE phone = ?").run(target.phone);
-        db.prepare("DELETE FROM login_links WHERE phone = ?").run(target.phone);
-        if (target.telegram_username) db.prepare("DELETE FROM telegram_users WHERE username = ?").run(target.telegram_username);
-        if (target.telegram_id) db.prepare("DELETE FROM telegram_users WHERE chat_id = ?").run(String(target.telegram_id));
         db.prepare("DELETE FROM users WHERE id = ?").run(studentId);
         db.exec("COMMIT");
       } catch (error) {
@@ -9382,7 +8216,7 @@ const server = http.createServer(async (req, res) => {
   if (!admin) return redirect(res, "/admin/login");
   const students = db
 .prepare(
-  `SELECT u.id, u.name, u.phone, u.telegram_id, u.telegram_username, u.created_at, u.is_blocked, u.is_author,
+  `SELECT u.id, u.name, u.phone, u.created_at, u.is_blocked, u.is_author,
   (SELECT COUNT(*) FROM progress p WHERE p.user_id = u.id) AS done,
   (SELECT MAX(expires_at) FROM plan_subscriptions s WHERE s.user_id = u.id AND s.status = 'active' AND s.expires_at > ?) AS plan_expires
   FROM users u ORDER BY u.id DESC`
@@ -9394,8 +8228,7 @@ const server = http.createServer(async (req, res) => {
   (s) => `<tr>
   <td><b>${h(s.name)}</b></td>
   <td>${h(s.phone)}</td>
-  <td>${s.telegram_username ? "@" + h(s.telegram_username) : s.telegram_id ? h(s.telegram_id) : " "}</td>
-  <td>${s.done}</td>
+    <td>${s.done}</td>
   <td>${s.plan_expires ? String(s.plan_expires).startsWith("9999-") ? "To'liq ruxsat" : `Faol: ${h(String(s.plan_expires).slice(0, 10))}` : "Ruxsat yo'q"}</td>
   <td>${Number(s.is_blocked) ? `<span class="badge danger">Cheklangan</span>` : `<span class="badge done">Faol</span>`}</td>
   <td><a class="btn btn-sm" href="/admin/activity?user=${s.id}">Faollik</a>
@@ -9408,14 +8241,14 @@ const server = http.createServer(async (req, res) => {
   </tr>`
   )
 .join("")
-: `<tr><td colspan="8" class="muted">Hozircha o'quvchilar yo'q.</td></tr>`;
+: `<tr><td colspan="7" class="muted">Hozircha o'quvchilar yo'q.</td></tr>`;
 
   const body = `
   <div class="page-head"><div><h1>O'quvchilar</h1><p class="muted">Ro'yxatdan o'tgan foydalanuvchilar.</p></div></div>
   <div class="card">
   <div class="table-wrap">
   <table>
-  <thead><tr><th>Ism</th><th>Telefon</th><th>Telegram</th><th>Tugatgan darslari</th><th>Tarif</th><th>Holat</th><th>Boshqaruv</th><th>Ro'yxatdan o'tgan</th></tr></thead>
+  <thead><tr><th>Ism</th><th>Telefon</th><th>Tugatgan darslari</th><th>Tarif</th><th>Holat</th><th>Boshqaruv</th><th>Ro'yxatdan o'tgan</th></tr></thead>
   <tbody>${rows}</tbody>
   </table>
   </div>
@@ -9441,8 +8274,8 @@ const server = http.createServer(async (req, res) => {
 
   if (p === "/admin/access-code" && method === "POST") {
   if (!admin) return redirect(res, "/admin/login");
-  const code = String(fields.code || "").trim().slice(0, 20);
-  if (code.length >= 4) metaSet("access_code", code);
+  const code = String(fields.code || "").trim();
+  if (/^\d{4}$/.test(code)) metaSet("access_code", code);
   redirect(res, "/admin");
   return;
   }
@@ -10601,6 +9434,3 @@ server.listen(PORT, () => {
 });
 
 startTournamentScheduler();
-startReminderScheduler();
-startEngagementScheduler();
-startPlatformBot();
