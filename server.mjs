@@ -222,7 +222,7 @@ function siteTexts(includeRemoved = false) {
       continue;
     }
     result[key] = removed.has(key) && !includeRemoved ? "" : String(savedValue ?? (legacy || fallback)).slice(0, 500);
-    result[key] = result[key].replace(/Habiba\s*-\s*Champion\s+Teacher/gi, "CPD Lab").replace(/Habiba\s+Teacher/gi, "CPD Lab");
+    result[key] = result[key].replace(/Habiba\s*-?\s*Champion\s+Teacher/gi, "CPD Lab").replace(/Habiba\s+Teacher/gi, "CPD Lab");
   }
   result.site_name = "CPD Lab";
   return result;
