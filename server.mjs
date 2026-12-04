@@ -5896,12 +5896,13 @@ const server = http.createServer(async (req, res) => {
     "Kirish",
     "Telefon raqamingiz va parolingizni kiriting.",
     `${err === "phone" ? alertBox("+998 dan keyin telefon raqamining 9 ta raqamini kiriting.", "error") : ""}
+    ${err === "password" ? alertBox("Parol faqat 4 ta raqamdan iborat bo'lishi kerak.", "error") : ""}
     ${err === "notfound" ? alertBox("Bu raqam ro'yxatdan o'tmagan.", "error") : ""}
     ${err === "blocked" ? alertBox("Akkauntga kirish vaqtincha cheklangan. Administrator bilan bog'laning.", "error") : ""}
     <form method="post" action="/login?pw=1${pageNext ? `&next=${encodeURIComponent(pageNext)}` : ""}" class="form">
     ${pageNext ? `<input type="hidden" name="next" value="${h(pageNext)}">` : ""}
     <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(phoneRaw)}" inputmode="tel" autocomplete="username" required></div>
-    <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
+    <div class="field"><label>Parol</label><input name="password" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="current-password"></div>
     <button class="btn btn-primary" type="submit">Kirish</button>
     </form>`,
     `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p><p class="alt">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
@@ -5930,6 +5931,9 @@ const server = http.createServer(async (req, res) => {
   if (!validPhoneInput(fields.phone) || !validPhone(phone)) {
     return redirect(res, `/login?pw=1&err=phone&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
   }
+  if (!/^\d{4}$/.test(password)) {
+    return redirect(res, `/login?pw=1&err=password&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+  }
   const row = findUserByPhone(phone);
 
   if (row && Number(row.is_blocked)) return redirect(res, `/login?err=blocked&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
@@ -5945,7 +5949,7 @@ const server = http.createServer(async (req, res) => {
   <form method="post" action="/login?pw=1${next ? `&next=${encodeURIComponent(next)}` : ""}" class="form">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
   <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(fields.phone || "")}" required></div>
-  <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
+  <div class="field"><label>Parol</label><input name="password" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="current-password"></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
   </form>`,
   `<p class="alt">Akkountingiz yo'qmi? <a href="/register${next ? `?next=${encodeURIComponent(next)}`: ""}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
