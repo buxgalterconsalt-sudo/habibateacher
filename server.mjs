@@ -1945,8 +1945,10 @@ function safeNext(value) {
 }
 
 function detectLang(req) {
-  const value = parseCookies(req).ht_lang;
-  return LANG_CODES.includes(value) ? value: "en";
+  const cookies = parseCookies(req);
+  if (cookies.ht_lang_v !== "2") return "en";
+  const value = cookies.ht_lang;
+  return LANG_CODES.includes(value) ? value : "en";
 }
 
 const TYPE_LABEL = { text: "Matn", pdf: "PDF", video: "Video", test: "Test" };
@@ -1994,11 +1996,20 @@ function send(res, status, body, headers = {}) {
   if (res.lang && res.lang !== "uz" && typeof body === "string" && body.includes("<!DOCTYPE html>")) {
   body = translateHtml(body, res.lang);
   }
-  res.writeHead(status, {
-  "Content-Type": "text/html; charset=utf-8",
-  "Cache-Control": "no-store",
-...headers
-  });
+  const responseHeaders = {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    ...headers
+  };
+  if (res.langNeedsBootstrap) {
+    const existingCookies = responseHeaders["Set-Cookie"] || res.getHeader("Set-Cookie") || [];
+    responseHeaders["Set-Cookie"] = [
+      ...[].concat(existingCookies),
+      cookie("ht_lang", "en", 365 * 24 * 60 * 60, res.req),
+      cookie("ht_lang_v", "2", 365 * 24 * 60 * 60, res.req)
+    ];
+  }
+  res.writeHead(status, responseHeaders);
   res.end(body);
 }
 
@@ -5926,6 +5937,7 @@ const server = http.createServer(async (req, res) => {
   }
   const author = Boolean(user && Number(user.is_author));
   const contentManager = admin || author;
+  res.langNeedsBootstrap = parseCookies(req).ht_lang_v !== "2";
   res.lang = detectLang(req);
 
   const authorContentRoute = method === "GET" && /^\/admin\/course\/\d+$/.test(p)
@@ -6051,7 +6063,10 @@ const server = http.createServer(async (req, res) => {
   if (!back.startsWith("/") || back.startsWith("//")) back = "/";
   res.writeHead(303, {
   Location: back,
-  "Set-Cookie": cookie("ht_lang", langMatch[1], 365 * 24 * 60 * 60, req)
+  "Set-Cookie": [
+    cookie("ht_lang", langMatch[1], 365 * 24 * 60 * 60, req),
+    cookie("ht_lang_v", "2", 365 * 24 * 60 * 60, req)
+  ]
   });
   res.end();
   return;
