@@ -3,6 +3,11 @@ const I18N = {
   en: {
   "Ingliz tili uchun interaktiv mashg'ulotlar": "Interactive Activities for English Lessons",
   "Mutaxassislar uchun CPD faoliyati": "CPD Activities for Professionals",
+  "CPD Lab · TA'LIM PLATFORMASI": "CPD Lab · Learning Platform",
+  "CPD Lab BILAN USTOZLIK MAHORATINGIZNI OSHIRING": "IMPROVE YOUR TEACHING SKILLS WITH CPD LAB",
+  "MASHHUR TANLOV": "POPULAR CHOICE",
+  "UZLUKSIZ RIVOJLANISH": "CONTINUING PROFESSIONAL DEVELOPMENT",
+  YORDAM: "HELP",
   "01 / MAQSADGA QADAM": "01 / A STEP TOWARD YOUR GOAL",
   "02 / O'QUV DASTURI": "02 / LEARNING PROGRAM",
   "03 / O'ZINGIZGA MOS TARIF": "03 / A PLAN THAT FITS YOU",
