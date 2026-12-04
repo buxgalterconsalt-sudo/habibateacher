@@ -3406,31 +3406,34 @@ function ensureOpenTournament() {
 .prepare(
   `SELECT t.* FROM tournaments t
   WHERE t.day = ? AND t.status = 'open'
+  AND t.group_no = 1
   AND (SELECT COUNT(*) FROM tournament_entries e WHERE e.tournament_id = t.id) < ?
   ORDER BY t.group_no LIMIT 1`
   )
 .get(day, TOURNAMENT_CAP);
   if (open) return open;
-  const last = db.prepare("SELECT COALESCE(MAX(group_no), 0) AS n FROM tournaments WHERE day = ?").get(day).n;
+  const existing = db.prepare("SELECT * FROM tournaments WHERE day = ? AND group_no = 1").get(day);
+  if (existing) return existing;
   const test = tournamentTest();
   const info = db
 .prepare(
-  "INSERT INTO tournaments (day, group_no, test_id, status, size, created_at) VALUES (?, ?, ?, 'open', 32, ?)"
+  "INSERT INTO tournaments (day, group_no, test_id, status, size, created_at) VALUES (?, ?, ?, 'open', 64, ?)"
   )
-.run(day, Number(last) + 1, test ? test.id: 0, nowISO());
+  .run(day, 1, test ? test.id: 0, nowISO());
   return db.prepare("SELECT * FROM tournaments WHERE id = ?").get(Number(info.lastInsertRowid));
 }
 
 function ensureTournament() {
   const day = todayKey();
   const latest = db
-.prepare("SELECT * FROM tournaments WHERE day = ? ORDER BY group_no DESC LIMIT 1")
+.prepare("SELECT * FROM tournaments WHERE day = ? AND group_no = 1 LIMIT 1")
 .get(day);
   return latest || ensureOpenTournament();
 }
 
 function tournamentGroups(day = todayKey()) {
-  return db.prepare("SELECT * FROM tournaments WHERE day = ? ORDER BY group_no").all(day);
+  const tournament = db.prepare("SELECT * FROM tournaments WHERE day = ? AND group_no = 1 LIMIT 1").get(day);
+  return tournament ? [tournament] : [];
 }
 
 function ensureJoinableTournament() {
@@ -3485,7 +3488,7 @@ function autoEnrollTournament(tournament) {
   const fresh = tournamentEntries(tournament.id);
   if (fresh.length !== entries.length) {
     db.prepare("UPDATE tournaments SET size = ? WHERE id = ?")
-      .run(nextPowerOfTwo(Math.max(32, fresh.length)), tournament.id);
+      .run(Math.min(TOURNAMENT_CAP, nextPowerOfTwo(Math.max(64, fresh.length))), tournament.id);
   }
   return fresh;
 }
@@ -3610,7 +3613,7 @@ function propagateTournament(tid) {
 }
 
 function nextPowerOfTwo(count) {
-  let size = 32;
+  let size = 64;
   while (size < count && size < 128) size *= 2;
   return size;
 }
@@ -3632,7 +3635,7 @@ function startTournament(tid) {
   const tournament = db.prepare("SELECT * FROM tournaments WHERE id = ?").get(tid);
   const entries = tournamentEntries(tid);
   if (!tournament || tournament.status !== "open" || entries.length < 2) return false;
-  const size = Math.max(32, nextPowerOfTwo(entries.length));
+  const size = Math.min(TOURNAMENT_CAP, Math.max(64, nextPowerOfTwo(entries.length)));
   const order = seedOrder(size);
   const slots = new Array(size).fill(null);
   entries.slice(0, size).forEach((e, i) => {
@@ -3698,7 +3701,7 @@ function bracketMatchCard(match, names, user) {
   </div>`;
 }
 
-function bracketPreview(size = 32) {
+function bracketPreview(size = 64) {
   const card = `<div class="bracket-match"><div class="bracket-player"><span> </span></div><div class="bracket-player"><span> </span></div></div>`;
   const rounds = Math.log2(size);
   const times = bracketRoundTimes(size);
@@ -3814,7 +3817,7 @@ function tournamentPage(tournament, user, admin, groups = []) {
   <div class="tour-participants">${participants}</div>
   ${
   tournament.status === "open"
-  ? `${bracketPreview(nextPowerOfTwo(Math.max(32, entries.length)))}<p class="muted small center">Barcha ro'yxatdan o'tgan a'zolar avtomatik qo'shiladi. Turnir 09:00 da boshlanadi.</p>`
+  ? `${bracketPreview(Math.min(TOURNAMENT_CAP, nextPowerOfTwo(Math.max(64, entries.length))))}<p class="muted small center">Barcha ro'yxatdan o'tgan a'zolar avtomatik qo'shiladi. Turnir 09:00 da boshlanadi.</p>`
 : `<div class="bracket-scroll"><div class="bracket">${columns.join("")}</div></div>`
   }
   <p class="muted small center" style="margin-top:16px">Har bir o‘yinda Duel testlari bankidan ${TOURNAMENT_QUESTIONS} ta matnsiz savol ishlatiladi. Har savolga 60 soniya. Ko'proq to'g'ri javob bergan, teng bo'lsa tezroq o'yinchi yutadi.</p>
@@ -4551,7 +4554,7 @@ function duelDashboardPage(user, error = "") {
   <span class="tour-banner-copy">
   <span class="eyebrow">Kunlik pley-off</span>
   <b>Kunlik duel   finalga qadar sxema</b>
-  <small class="muted">Pley-off: ishtirokchilar ko'paysa sxema 1/32, 1/64 va 1/128 gacha avtomatik kengayadi. Bugun ${tourEntries.length} ishtirokchi.</small>
+  <small class="muted">Kuniga bitta turnir: pley-off sxemasi 1/64 dan boshlanib, ishtirokchilar ko'payganda 1/128 gacha kengayadi. Bugun ${tourEntries.length} ishtirokchi.</small>
   </span>
   <span class="tour-banner-arrow">Sxemani ko'rish   </span>
   </a>
@@ -5802,7 +5805,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}</div>
   <button class="btn btn-primary" type="submit">Ro'yxatdan o'tish</button>
   </form>`,
-  `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p>`,
+  `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
   "/"
   );
   send(res, 200, layout({ title: "Ro'yxatdan o'tish", body }));
@@ -5846,7 +5849,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field"><label>Parol</label>${registrationPasswordInput("password", "new-password")}</div>
   <button class="btn btn-primary" type="submit">Ro'yxatdan o'tish</button>
   </form>`,
-  `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p>`,
+  `<p class="alt">Akkountingiz bormi? <a href="/login${next ? `?next=${encodeURIComponent(next)}`: ""}">Kirish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
   "/"
   );
   send(res, 400, layout({ title: "Ro'yxatdan o'tish", body }));
@@ -5901,7 +5904,7 @@ const server = http.createServer(async (req, res) => {
     <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
     <button class="btn btn-primary" type="submit">Kirish</button>
     </form>`,
-    `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p><p class="alt">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p>`,
+    `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p><p class="alt">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
     "/"
   );
   send(res, 200, layout({ title: "Kirish", body }));
@@ -5945,7 +5948,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
   </form>`,
-  `<p class="alt">Akkountingiz yo'qmi? <a href="/register${next ? `?next=${encodeURIComponent(next)}`: ""}">Ro'yxatdan o'tish</a></p>`,
+  `<p class="alt">Akkountingiz yo'qmi? <a href="/register${next ? `?next=${encodeURIComponent(next)}`: ""}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
   "/"
   );
   send(res, 401, layout({ title: "Kirish", body }));
@@ -6317,7 +6320,7 @@ const server = http.createServer(async (req, res) => {
   ).run(tournament.id, user.id, entries.length + 1, nowISO());
   if (tournament.status === "open") {
   db.prepare("UPDATE tournaments SET size = ? WHERE id = ?").run(
-  nextPowerOfTwo(entries.length + 1),
+  Math.min(TOURNAMENT_CAP, nextPowerOfTwo(entries.length + 1)),
   tournament.id
   );
   }
