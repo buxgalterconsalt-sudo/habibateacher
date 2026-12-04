@@ -2295,6 +2295,7 @@ function navFor(user, admin, publicPage = false) {
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   <a href="/dashboard">${h(siteTexts().dashboard_page_title || "Kabinet")}</a>
+  <a href="/account/password">Parolni o'zgartirish</a>
   ${Number(user.is_author) ? `<a href="/author">Muallif paneli</a>` : ""}
   ${siteButtonVisible("nav_leaderboard") && String(copy.nav_leaderboard || "").trim() ? `<a href="/leaderboard">${h(copy.nav_leaderboard)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a class="btn btn-sm student-plan" href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2400,6 +2401,7 @@ ${seoTags}
   user
   ? `<div class="mobile-user">${h(user.name)}</div>
   <a href="/dashboard">${h(siteTexts().dashboard_page_title || "Kabinet")}</a>
+  <a href="/account/password">Parolni o'zgartirish</a>
   <form method="post" action="/logout"><button class="mobile-link-btn" type="submit">Chiqish</button></form>`
 : ""
   }`
@@ -5896,13 +5898,12 @@ const server = http.createServer(async (req, res) => {
     "Kirish",
     "Telefon raqamingiz va parolingizni kiriting.",
     `${err === "phone" ? alertBox("+998 dan keyin telefon raqamining 9 ta raqamini kiriting.", "error") : ""}
-    ${err === "password" ? alertBox("Parol faqat 4 ta raqamdan iborat bo'lishi kerak.", "error") : ""}
     ${err === "notfound" ? alertBox("Bu raqam ro'yxatdan o'tmagan.", "error") : ""}
     ${err === "blocked" ? alertBox("Akkauntga kirish vaqtincha cheklangan. Administrator bilan bog'laning.", "error") : ""}
     <form method="post" action="/login?pw=1${pageNext ? `&next=${encodeURIComponent(pageNext)}` : ""}" class="form">
     ${pageNext ? `<input type="hidden" name="next" value="${h(pageNext)}">` : ""}
     <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(phoneRaw)}" inputmode="tel" autocomplete="username" required></div>
-    <div class="field"><label>Parol</label><input name="password" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="current-password"></div>
+    <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
     <button class="btn btn-primary" type="submit">Kirish</button>
     </form>`,
     `<p class="alt">Parolni tiklash uchun administrator bilan bog'laning.</p><p class="alt">Akkountingiz yo'qmi? <a href="/register${nextQs}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
@@ -5931,9 +5932,6 @@ const server = http.createServer(async (req, res) => {
   if (!validPhoneInput(fields.phone) || !validPhone(phone)) {
     return redirect(res, `/login?pw=1&err=phone&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
   }
-  if (!/^\d{4}$/.test(password)) {
-    return redirect(res, `/login?pw=1&err=password&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
-  }
   const row = findUserByPhone(phone);
 
   if (row && Number(row.is_blocked)) return redirect(res, `/login?err=blocked&phone=${encodeURIComponent(formatLocalPhone(fields.phone))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
@@ -5949,7 +5947,7 @@ const server = http.createServer(async (req, res) => {
   <form method="post" action="/login?pw=1${next ? `&next=${encodeURIComponent(next)}` : ""}" class="form">
   ${next ? `<input type="hidden" name="next" value="${h(next)}">`: ""}
   <div class="field"><label>Telefon</label><input name="phone" data-phone value="${h(fields.phone || "")}" required></div>
-  <div class="field"><label>Parol</label><input name="password" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="current-password"></div>
+  <div class="field"><label>Parol</label><input name="password" type="password" required maxlength="64" autocomplete="current-password"></div>
   <button class="btn btn-primary" type="submit">Kirish</button>
   </form>`,
   `<p class="alt">Akkountingiz yo'qmi? <a href="/register${next ? `?next=${encodeURIComponent(next)}`: ""}">Ro'yxatdan o'tish</a></p><p class="alt"><a href="/admin/login">Admin</a></p>`,
@@ -5977,6 +5975,37 @@ const server = http.createServer(async (req, res) => {
   clearCookie(res, "ht_device");
   redirect(res, "/");
   return;
+  }
+
+  if (p === "/account/password") {
+  if (!user) return redirect(res, "/login?next=/account/password");
+  const error = String(url.searchParams.get("err") || "");
+  const success = url.searchParams.get("saved") === "1";
+  const body = authCard(
+    "Parolni o'zgartirish",
+    "Amaldagi parolingizni kiriting va yangi 4 xonali raqamli parol yarating.",
+    `${success ? alertBox("Parolingiz muvaffaqiyatli o'zgartirildi.") : ""}
+    ${error === "current" ? alertBox("Amaldagi parol noto'g'ri.", "error") : ""}
+    ${error === "new" ? alertBox("Yangi parol 4 ta raqamdan iborat bo'lishi va takroriy maydon bilan mos kelishi kerak.", "error") : ""}
+    <form method="post" action="/account/password" class="form" autocomplete="on">
+      <div class="field"><label>Amaldagi parol</label><input name="current_password" type="password" required maxlength="64" autocomplete="current-password"></div>
+      <div class="field"><label>Yangi parol</label>${registrationPasswordInput("password", "new-password", "Yangi parol: 4 ta raqam")}</div>
+      <div class="field"><label>Yangi parolni tasdiqlang</label><input name="password2" type="password" required minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="new-password" placeholder="4 ta raqam"></div>
+      <button class="btn btn-primary" type="submit">Parolni saqlash</button>
+    </form>`,
+    `<p class="alt"><a href="/dashboard">Kabinetga qaytish</a></p>`,
+    "/dashboard"
+  );
+  if (method === "POST") {
+    const account = db.prepare("SELECT pass FROM users WHERE id = ?").get(user.id);
+    if (!account || !verifyPassword(String(fields.current_password || ""), account.pass)) return redirect(res, "/account/password?err=current");
+    const newPassword = String(fields.password || "");
+    if (!/^\d{4}$/.test(newPassword) || newPassword !== String(fields.password2 || "")) return redirect(res, "/account/password?err=new");
+    db.prepare("UPDATE users SET pass = ?, password_failures = 0 WHERE id = ?").run(hashPassword(newPassword), user.id);
+    logUserActivity(user.id, "Parolini o'zgartirdi");
+    return redirect(res, "/account/password?saved=1");
+  }
+  return send(res, 200, layout({ title: "Parolni o'zgartirish", body, user }));
   }
 
   /* ------------------------------------------------------------ courses */
