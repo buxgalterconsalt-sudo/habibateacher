@@ -14,6 +14,7 @@ const I18N = {
   "04 / YORDAM": "04 / HELP",
   AMALIYOT: "PRACTICE",
   ATTESTATSIYA: "ATTESTATION",
+  "TOIFA IMTIHONLARI": "CATEGORY EXAMS",
   "Ustozlarimizga ko‘mak bo‘lsin deya, ushbu materiallar Habiba Mo'minjonovna tomonidan taqdim etildi.": "These materials are offered by Habiba Mo'minjonovna to support our teachers.",
   "Amaliy mashq": "Practical exercise",
   "Attestatsiya va TKT uchun testlar, video darslar hamda metodik materiallar. O'z maqsadingizga mos yo'nalishni tanlab, o'z sur'atingizda o'rganing.": "Attestation and TKT tests, video lessons, and teaching resources. Choose a learning path that fits your goals and study at your own pace.",
@@ -155,7 +156,8 @@ const I18N = {
   "Pedagogik mahorat testlari": "Teaching skills tests",
   "Pedakogik mahorat testlari": "Teaching skills tests",
   "Kasbiy standart testlari": "Professional standards tests",
-  "Toifa testlari": "Qualification tests",
+  "Toifa testlari": "Category Exams",
+  "Toifa imtihonlari": "Category Exams",
   "Botga a'zo bo'ling va duelda bo'ladigan qiziqarli o'yinlar haqidagi xabarlarni oling.": "Join our Telegram bot to get updates about exciting duels on the platform.",
   "🤖 Telegram botga o'tish va /start bosish": "🤖 Open the Telegram bot and press /start",
   "Tug'ilgan kun.oy.yil": "Date of birth (DD.MM.YYYY)",
@@ -267,7 +269,7 @@ const I18N = {
   "Har kuni ozgina o'sish ham katta natijaga olib keladi.": "A little progress each day leads to big results.",
   "Barcha darslar tugatilgan!": "All lessons completed!",
   "Tabriklaymiz, siz barcha materiallarni o'zlashtirdingiz.": "Congratulations, you have completed all the material.",
-  "Attestatsiya testlari": "Attestation tests",
+  "Attestatsiya testlari": "Category Exams",
   "TKT testlari": "TKT tests",
   "Parol kamida 6 belgidan iborat bo'lishi kerak.": "Password must contain at least 6 characters.",
   "Ism faqat harflardan iborat bo'lishi kerak.": "Name must contain letters only.",
@@ -342,9 +344,10 @@ const I18N = {
   "O'qituvchilar uchun toifa attestatsiyasiga tayyorgarlik   sinov testlari, natijalar va javoblar.":
   "Preparation for qualification attestation: practice tests, results and answers.",
   "O'qituvchlar uchun mock testlar": "Mock tests for teachers",
-  "Attestatsiya testlari": "Attestation tests",
+  "Attestatsiya testlari": "Category Exams",
   "TKT testlari": "TKT tests",
-  "Toifa testlari": "Qualification tests",
+  "Toifa testlari": "Category Exams",
+  "Toifa imtihonlari": "Category Exams",
   "Ajratilgan vaqt:": "Time:",
   "Savollar soni:": "Questions:",
   "Eng yuqori ball:": "Max score:",
@@ -634,7 +637,7 @@ function translateCore(text, lang) {
 export function translateHtml(html, lang) {
   if (lang === "uz" || !I18N[lang]) return html;
   let out = html.replace('<html lang="uz">', `<html lang="${lang}">`);
-  out = out.replace(/(<a\b[^>]*\bdata-nav-category-tests(?:="")?[^>]*>)[\s\S]*?(<\/a>)/g, "$1Category tests$2");
+  out = out.replace(/(<a\b[^>]*\bdata-nav-category-tests(?:="")?[^>]*>)[\s\S]*?(<\/a>)/g, "$1Category Exams$2");
   out = out.replace(/<title>([\s\S]*?)<\/title>/, (match, inner) => {
     const parts = inner.split(/[\u0000-\u001f\u2014\u2013]+|\s{2,}/).map((part) => translateCore(part, lang).trim()).filter(Boolean);
     return `<title>${parts.join(" - ")}</title>`;

@@ -104,12 +104,12 @@ function metaSet(key, value) {
 
 const SITE_TEXT_DEFAULTS = {
   site_name: "CPD Lab",
-  orbit_kicker: "CPD LAB · TA'LIM PLATFORMASI", orbit_test: "TEST", orbit_lesson: "DARS", orbit_result: "NATIJA", orbit_tag_1: "Attestatsiya", orbit_tag_2: "TKT", orbit_tag_3: "Metodika", orbit_tag_4: "Amaliy mashq",
-  nav_home: "Bosh sahifa", nav_attestation: "Toifa testlari", nav_tkt: "TKT", nav_duel: "Duel", nav_plans: "Tariflar", nav_leaderboard: "Reyting",
+  orbit_kicker: "CPD LAB · TA'LIM PLATFORMASI", orbit_test: "TEST", orbit_lesson: "DARS", orbit_result: "NATIJA", orbit_tag_1: "Toifa imtihonlari", orbit_tag_2: "TKT", orbit_tag_3: "Metodika", orbit_tag_4: "Amaliy mashq",
+  nav_home: "Bosh sahifa", nav_attestation: "Toifa imtihonlari", nav_tkt: "TKT", nav_duel: "Duel", nav_plans: "Tariflar", nav_leaderboard: "Reyting",
   hero_eyebrow: "O'QITUVCHILAR UCHUN ONLAYN TA'LIM", hero_title: "Bilimingizni", hero_accent: "mustahkamlang.", hero_title_end: "Imtihonga tayyor bo'ling.", hero_description: "Attestatsiya va TKT uchun testlar, video darslar hamda metodik materiallar. O'z maqsadingizga mos yo'nalishni tanlab, o'z sur'atingizda o'rganing.", hero_primary: "Bepul ro'yxatdan o'tish", hero_primary_logged: "O'qishni davom ettirish", hero_secondary: "Yo'nalishni tanlang", hero_trust_1: "O'zbek tilida", hero_trust_2: "Istalgan qurilmada", hero_trust_3: "Natija va progress nazorati", hero_note: "Yangi darslar va sinovlar platformada muntazam yangilanadi", hero_image_caption: "Ustozlar uchun amaliy tayyorlov", hero_float_mark: "TKT", hero_float_title: "TKT: 3 ta modul", hero_float_description: "Har bir modul bo'yicha alohida tayyorgarlik",
-  stat_directions: "Yo'nalishlar", stat_lessons: "Video va o'quv darslari", stat_tests: "Sinov testlari", stat_test_attestation: "Attestatsiya testlari", stat_test_tkt: "TKT testlari", stat_students: "O'quvchilar", stat_note_title: "Bir maqsad sari", stat_note_description: "Reja, mashq va natija — bir joyda", program_direction_suffix: "ta yo'nalish", program_lesson_suffix: "ta dars", program_attestation_tag: "ATTESTATSIYA", program_tkt_tag: "TKT", program_practice_tag: "AMALIYOT", footer_about: "Biz haqimizda",
+  stat_directions: "Yo'nalishlar", stat_lessons: "Video va o'quv darslari", stat_tests: "Sinov testlari", stat_test_attestation: "Toifa imtihonlari", stat_test_tkt: "TKT testlari", stat_students: "O'quvchilar", stat_note_title: "Bir maqsad sari", stat_note_description: "Reja, mashq va natija — bir joyda", program_direction_suffix: "ta yo'nalish", program_lesson_suffix: "ta dars", program_attestation_tag: "TOIFA IMTIHONLARI", program_tkt_tag: "TKT", program_practice_tag: "AMALIYOT", footer_about: "Biz haqimizda",
   overview_eyebrow: "01 / MAQSADGA QADAM", overview_title: "O'rganing. Mashq qiling.", overview_accent: "O'sishni kuzating.", overview_description: "Tayyorgarlikni kichik, tushunarli bosqichlarga ajrating. Har bir mavzu sizni bilimni amalda qo'llashga yaqinlashtiradi.", pillar_1_title: "Bilimni yangilang", pillar_1_description: "Video dars va metodik qo'llanma bilan asosiy mavzularni takrorlang.", pillar_2_title: "O'zingizni sinang", pillar_2_description: "Test va mashqlar orqali tushunganingizni tekshirib boring.", pillar_3_title: "Natijani kuzating", pillar_3_description: "Shaxsiy kabinetda progress va yakunlangan darslarni ko'ring.",
-  direction_heading: "Yo'nalishni tanlang", direction_description: "Attestatsiya yoki TKT — o'zingizga kerakli yo'nalishdan boshlang.", direction_attestation_title: "Attestatsiya testlari", direction_attestation_description: "Ingliz tili fani o'qituvchilari uchun testlar, metodika va demo dars.", direction_tkt_title: "TKT testlari", direction_tkt_description: "Teaching Knowledge Test formatidagi metodika va sinf boshqaruvi testlari.", direction_open: "Ochish",
+  direction_heading: "Yo'nalishni tanlang", direction_description: "Toifa imtihonlari yoki TKT — o'zingizga kerakli yo'nalishdan boshlang.", direction_attestation_title: "Toifa imtihonlari", direction_attestation_description: "Ingliz tili fani o'qituvchilari uchun testlar, metodika va demo dars.", direction_tkt_title: "TKT testlari", direction_tkt_description: "Teaching Knowledge Test formatidagi metodika va sinf boshqaruvi testlari.", direction_open: "Ochish",
   about_eyebrow: "Biz haqimizda", about_title: "O'qituvchilar uchun amaliy tayyorlov", about_description: "CPD Lab — ingliz tili fani o'qituvchilarini attestatsiyaga tayyorlaydigan onlayn platforma. Testlar, metodika, demo dars va portfolio bo'yicha tizimli materiallar.", about_check_1: "Haqiqiy formatdagi mock testlar", about_check_2: "PDF darslik va qo'llanmalar", about_check_3: "Video tushuntirishlar", about_check_4: "Progress va natijalar nazorati", about_card_title: "Bilim — amaliyotda kuch.", about_card_description: "Har bir dars sinfdagi haqiqiy vaziyatlarga moslashtirilgan.",
   feature_eyebrow: "Nega biz", feature_title: "Natijaga olib boradigan tayyorlov", feature_pdf_title: "PDF materiallar", feature_pdf_description: "Darslik va qo'llanmalarni platformadan ochish yoki yuklab olish.", feature_video_title: "Video darslar", feature_video_description: "Trener tushuntirishlari va amaliy namunalar.", feature_test_title: "Mock testlar", feature_test_description: "Haqiqiy formatdagi testlar, natija va tahlil.",
   program_eyebrow: "02 / O'QUV DASTURI", program_title: "Poydevordan", program_accent: "amaliyotgacha.", program_description: "Har bir mavzu bilimni mustahkamlash, sinab ko'rish va dars jarayonida qo'llashga yordam beradi.", program_step_1_title: "Toifa sinoviga tayyorlov", program_step_1_description: "Mutaxassislik, kasbiy standartlar va pedagogik mahorat bo'yicha mavzularni o'rganing va testlarda mashq qiling.", program_step_2_title: "Teaching Knowledge Test", program_step_2_description: "TKT modullarida til tizimi, dars rejalashtirish va o'quvchini qo'llab-quvvatlash mavzularini takrorlang.", program_step_3_title: "Bilimni darsda qo'llash", program_step_3_description: "Metodik materiallar va video tushuntirishlardan foydalanib, o'rganganlaringizni amaliy vaziyatlar bilan bog'lang.",
@@ -214,9 +214,20 @@ function siteTexts(includeRemoved = false) {
   try { saved = JSON.parse(metaGet("site_texts_json", "{}")) || {}; } catch (e) {}
   const removed = new Set(siteCopyRemoved());
   const result = {};
+  const renamedCategoryDefaults = {
+    nav_attestation: new Set(["Toifa testlari", "Attestatsiya"]),
+    orbit_tag_1: new Set(["Attestatsiya"]),
+    stat_test_attestation: new Set(["Attestatsiya testlari"]),
+    program_attestation_tag: new Set(["ATTESTATSIYA"]),
+    direction_attestation_title: new Set(["Attestatsiya testlari"]),
+  };
   for (const [key, fallback] of Object.entries(SITE_TEXT_DEFAULTS)) {
     const legacy = "";
     const savedValue = key === "hero_secondary" && saved[key] === "Dastur bilan tanishish" ? fallback : saved[key];
+    if (renamedCategoryDefaults[key]?.has(String(savedValue || "").trim())) {
+      result[key] = fallback;
+      continue;
+    }
     if (key === "stat_directions" && (!String(savedValue ?? "").trim() || String(savedValue).trim().toLowerCase() === "multilevel")) {
       result[key] = fallback;
       continue;
@@ -1952,13 +1963,13 @@ function adminBulkSaveBar(itemLabel, count) {
   <script>(function(){var button=document.getElementById('saveAllTestEdits');if(!button)return;var status=document.getElementById('testSaveStatus');var saveLabel=${JSON.stringify(itemLabel)};button.addEventListener('click',async function(){var forms=Array.from(document.querySelectorAll('form[data-bulk-save]'));if(!forms.length)return;button.disabled=true;button.textContent='Saqlanmoqda...';if(status)status.textContent='';try{for(var form of forms){var values=new URLSearchParams(new FormData(form));var response=await fetch(form.action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:values.toString()});if(!response.ok)throw new Error('save');}button.textContent='Saqlandi';if(status)status.textContent="Barcha "+saveLabel+" o'zgarishlari saqlandi.";setTimeout(function(){location.reload();},500);}catch(e){button.disabled=false;button.textContent='Qayta saqlash';if(status)status.textContent='Saqlashda xatolik yuz berdi. Qayta urinib ko'ring.';}});})();</script>`;
 }
 const DIRECTIONS = [
-  { id: "attestation", title: "Attestatsiya", description: "Ingliz tili o'qituvchilari uchun toifa attestatsiyasiga tayyorgarlik." },
+  { id: "attestation", title: "Toifa imtihonlari", description: "Ingliz tili o'qituvchilari uchun toifa attestatsiyasiga tayyorgarlik." },
   { id: "tkt", title: "TKT", description: "Teaching Knowledge Test modullari va metodika bo'yicha sinovlar." }
 ];
 const DIRECTION_IDS = DIRECTIONS.map((direction) => direction.id);
-const CAT_LABEL = { attestation: "Attestatsiya", tkt: "TKT" };
+const CAT_LABEL = { attestation: "Toifa imtihonlari", tkt: "TKT" };
 function categoryLabel(category) {
-  return CAT_LABEL[category] || "Attestatsiya";
+  return CAT_LABEL[category] || "Toifa imtihonlari";
 }
 
 function directionCategories(category) {
@@ -2296,7 +2307,7 @@ function clearFailures(ip) {
 /* ------------------------------------------------------------------ views */
 function navFor(user, admin, publicPage = false) {
   const copy = siteTexts();
-  const attestationMenuLabel = "Toifa testlari";
+  const attestationMenuLabel = "Toifa imtihonlari";
   if (admin && !publicPage) {
   return `<nav class="nav">
   <a href="/admin" class="active">Admin</a>
@@ -2428,7 +2439,7 @@ ${seoTags}
    : `${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa testlari</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa imtihonlari</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2475,7 +2486,7 @@ ${body}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("footer_directions") ? `<a href="/#directions">Yo'nalishlar</a>` : ""}
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa testlari</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa imtihonlari</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -3045,7 +3056,7 @@ function materialRows(materials) {
 
 function testLanding(lesson, { user, admin, owned }) {
   const course = db.prepare("SELECT title, category FROM courses WHERE id = ?").get(lesson.course_id);
-  const cat = course && course.category === "tkt" ? "TKT": "Attestatsiya";
+  const cat = course && course.category === "tkt" ? "TKT": "Toifa imtihonlari";
   const price = Number(lesson.price) || 0;
   const isPro = price > 0;
   const qcount =
@@ -6291,7 +6302,7 @@ const server = http.createServer(async (req, res) => {
   ${url.searchParams.get("err") === "unavailable" ? alertBox("Bu tarif hali ishga tushmagan.") : ""}
   ${url.searchParams.get("requested") === "1" ? alertBox("So'rov yuborildi. Admin to'lovni tekshiradi.", "success") : ""}
   <div class="plans-grid">${planCards}</div>
-  ${activePlans ? `<div class="card payment-help"><h2>To'lovdan keyin adminga nimalar yuboriladi?</h2><ol><li>To'lov chekining skrinshoti</li><li>Tranzaksiya ID yoki to'lov raqami</li><li>Ro'yxatdan o'tgan telefon raqamingiz</li><li>Tanlangan tarif nomi</li></ol><p class="muted small">Karta PIN-kodi, SMS tasdiqlash kodi yoki CVV raqamini yubormang. Admin to'lovni tekshirib, tarifni faollashtiradi.</p></div>` : `<div class="card payment-help"><h2>Hozir nimalarni sinab ko'rish mumkin?</h2><p class="muted">Attestatsiya va TKT bo'limlarida bepul deb belgilangan testlardan boshlang.</p><div class="actions"><a class="btn btn-primary" href="/attestation">Attestatsiya testlari</a><a class="btn btn-ghost" href="/tkt">TKT testlari</a></div></div>`}
+  ${activePlans ? `<div class="card payment-help"><h2>To'lovdan keyin adminga nimalar yuboriladi?</h2><ol><li>To'lov chekining skrinshoti</li><li>Tranzaksiya ID yoki to'lov raqami</li><li>Ro'yxatdan o'tgan telefon raqamingiz</li><li>Tanlangan tarif nomi</li></ol><p class="muted small">Karta PIN-kodi, SMS tasdiqlash kodi yoki CVV raqamini yubormang. Admin to'lovni tekshirib, tarifni faollashtiradi.</p></div>` : `<div class="card payment-help"><h2>Hozir nimalarni sinab ko'rish mumkin?</h2><p class="muted">Toifa imtihonlari va TKT bo'limlarida bepul deb belgilangan testlardan boshlang.</p><div class="actions"><a class="btn btn-primary" href="/attestation">Toifa imtihonlari</a><a class="btn btn-ghost" href="/tkt">TKT testlari</a></div></div>`}
   <p class="muted small center">Savollar uchun: ${h(config.phone || "")}</p>
   </div>
   </section>`;
@@ -6306,7 +6317,7 @@ const server = http.createServer(async (req, res) => {
   const direction = DIRECTIONS.find((item) => item.id === cat) || DIRECTIONS[0];
   const directionTitle = categoryLabel(cat);
   const meta = cat === "attestation"
-    ? { h1: "Ingliz tili attestatsiya testlari", title: "Attestatsiya testlari", lead: direction.description }
+    ? { h1: "Toifa imtihonlari", title: "Toifa imtihonlari", lead: direction.description }
     : cat === "tkt"
       ? { h1: "TKT", title: "TKT testlari", lead: "Teaching Knowledge Test (TKT) uchun tayyorgarlik: imtihon uslubidagi modul sinov testlari." }
       : { h1: `${directionTitle} testlari`, title: `${directionTitle} testlari`, lead: direction.description };
@@ -6368,8 +6379,9 @@ const server = http.createServer(async (req, res) => {
   </a>`
 : "";
   const groupHasTests = list.length > 0;
+  const groupDisplayTitle = course.title === "Toifa testlari" ? categoryLabel("attestation") : course.title;
   const groupHeader = isAttestationGroup
-    ? `<summary class="test-group-head attestation-group-title${groupHasTests ? " has-tests" : ""}"><h2>${h(course.title)}</h2>${groupHasTests ? `<span class="attestation-group-marker" aria-hidden="true"></span>` : ""}</summary>`
+    ? `<summary class="test-group-head attestation-group-title${groupHasTests ? " has-tests" : ""}"><h2>${h(groupDisplayTitle)}</h2>${groupHasTests ? `<span class="attestation-group-marker" aria-hidden="true"></span>` : ""}</summary>`
     : isTktGroup
       ? `<summary class="test-group-head tkt-group-title"><h2>${h(course.title)}</h2><span class="tkt-group-marker" aria-hidden="true">+</span></summary>`
     : `<div class="test-group-head"><div><h2>${h(course.title)}</h2></div></div>`;
@@ -8095,7 +8107,7 @@ const server = http.createServer(async (req, res) => {
       ${settingsError}
       <div class="grid three">${courseRows}</div>
       <div class="card" style="margin-top:22px"><h2>Yangi kurs</h2><form method="post" action="/admin/course" class="form">
-      <div class="field"><label>Yo'nalish</label><select name="category"><option value="attestation">Attestatsiya</option><option value="tkt">TKT</option></select></div>
+      <div class="field"><label>Yo'nalish</label><select name="category"><option value="attestation">Toifa imtihonlari</option><option value="tkt">TKT</option></select></div>
       <div class="field"><label>Kurs nomi</label><input name="title" required maxlength="160"></div><div class="field"><label>Tavsif</label><textarea name="description" rows="2"></textarea></div>
       <button class="btn btn-primary" type="submit">Kurs yaratish</button></form></div>`;
     send(res, 200, layout({ title: "Muallif paneli", body, user, admin }));
@@ -8248,7 +8260,7 @@ const server = http.createServer(async (req, res) => {
   <div class="field">
   <label>Yo'nalish</label>
   <select name="category">
-  <option value="attestation">Attestatsiya</option>
+  <option value="attestation">Toifa imtihonlari</option>
   <option value="tkt">TKT</option>
   </select>
   </div>
@@ -8268,7 +8280,7 @@ const server = http.createServer(async (req, res) => {
     const customHomeSections = homeCustomSections();
     const sectionOrder = homeSectionOrder(customHomeSections);
     const groups = [
-      { id: "nav", title: "Menyu va sayt nomi", fields: [["site_name", "Sayt nomi"], ["nav_home", "Bosh sahifa"], ["nav_attestation", "Attestatsiya"], ["nav_tkt", "TKT"], ["nav_duel", "Duel"], ["nav_plans", "Tariflar"], ["nav_leaderboard", "Reyting"]] },
+      { id: "nav", title: "Menyu va sayt nomi", fields: [["site_name", "Sayt nomi"], ["nav_home", "Bosh sahifa"], ["nav_attestation", "Toifa imtihonlari"], ["nav_tkt", "TKT"], ["nav_duel", "Duel"], ["nav_plans", "Tariflar"], ["nav_leaderboard", "Reyting"]] },
       { id: "hero", title: "Bosh sahifa — asosiy qism", fields: [["hero_eyebrow", "Yuqori kichik yozuv"], ["hero_title", "Sarlavhaning birinchi qismi"], ["hero_accent", "Rangli sarlavha qismi"], ["hero_title_end", "Sarlavhaning oxirgi qismi"], ["hero_description", "Tavsif"], ["hero_primary", "Asosiy tugma"], ["hero_primary_logged", "Kirish qilganlar tugmasi"], ["hero_secondary", "Yo'nalishni tanlash tugmasi"], ["hero_trust_1", "Afzallik 1"], ["hero_trust_2", "Afzallik 2"], ["hero_trust_3", "Afzallik 3"], ["hero_note", "Yangilik xabari"], ["hero_image_caption", "Rasm osti yozuvi"], ["hero_float_mark", "TKT belgisi"], ["hero_float_title", "TKT kartasi sarlavhasi"], ["hero_float_description", "TKT kartasi tavsifi"]] },
       { id: "overview", title: "Hisoblagich, kirish qismi va orbitalar", fields: [["stat_directions", "Yo'nalishlar hisoblagichi"], ["stat_lessons", "Video darslar hisoblagichi"], ["stat_tests", "Barcha testlar hisoblagichi"], ["stat_test_attestation", "Attestatsiya testlari nomi"], ["stat_test_tkt", "TKT testlari nomi"], ["stat_students", "O'quvchilar hisoblagichi"], ["stat_note_title", "Hisoblagich yonidagi sarlavha"], ["stat_note_description", "Hisoblagich yonidagi izoh"], ["orbit_kicker", "Orbital karta yuqori yozuvi"], ["orbit_test", "Orbital test yorlig'i"], ["orbit_lesson", "Orbital dars yorlig'i"], ["orbit_result", "Orbital natija yorlig'i"], ["orbit_tag_1", "Orbital teg 1"], ["orbit_tag_2", "Orbital teg 2"], ["orbit_tag_3", "Orbital teg 3"], ["orbit_tag_4", "Orbital teg 4"], ["overview_eyebrow", "Kirish bo'limi kichik sarlavhasi"], ["overview_title", "Kirish bo'limi sarlavhasi"], ["overview_accent", "Rangli sarlavha qismi"], ["overview_description", "Kirish bo'limi tavsifi"], ["pillar_1_title", "Afzallik 1 sarlavhasi"], ["pillar_1_description", "Afzallik 1 tavsifi"], ["pillar_2_title", "Afzallik 2 sarlavhasi"], ["pillar_2_description", "Afzallik 2 tavsifi"], ["pillar_3_title", "Afzallik 3 sarlavhasi"], ["pillar_3_description", "Afzallik 3 tavsifi"]] },
       { id: "directions", title: "Yo'nalishlar", fields: [["direction_heading", "Yo'nalishlar sarlavhasi"], ["direction_description", "Yo'nalishlar tavsifi"], ["direction_attestation_title", "Attestatsiya kartasi sarlavhasi"], ["direction_attestation_description", "Attestatsiya kartasi tavsifi"], ["direction_tkt_title", "TKT kartasi sarlavhasi"], ["direction_tkt_description", "TKT kartasi tavsifi"], ["direction_open", "Karta tugmasi"]] },
@@ -8692,7 +8704,7 @@ const server = http.createServer(async (req, res) => {
   <label>Yo'nalish</label>
   <select name="category">
   ${[
-   ["attestation", "Attestatsiya"],
+   ["attestation", "Toifa imtihonlari"],
    ["tkt", "TKT"],
   ]
 .map(
