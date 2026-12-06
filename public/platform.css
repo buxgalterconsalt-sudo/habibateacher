@@ -6816,6 +6816,12 @@ html[data-theme="light"] .home-final-card { background: linear-gradient(120deg, 
 .resource-card { padding:22px; }
 .resource-card h2 { margin:8px 0 12px; font-size:1.2rem; }
 .resource-card p { line-height:1.65; }
+.activity-group > h2 { margin: 0 0 16px; }
+.activity-group-list { display: grid; gap: 12px; }
+.activity-mini { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(7, 25, 41, .38); }
+.activity-mini h3 { margin: 7px 0 10px; font-size: 1.02rem; }
+.activity-mini p { margin: 7px 0 12px; }
+.activity-mini ol { display: grid; gap: 7px; margin: 8px 0 0; padding-left: 22px; line-height: 1.6; }
 .resource-meta { color:var(--primary-soft); font-size:.82rem; font-weight:700; letter-spacing:.02em; }
 .resource-check { padding:12px 14px; border-radius:10px; background:var(--surface-2,var(--bg-soft)); line-height:1.6; }
 .printable-sheet { margin-top:20px; }
