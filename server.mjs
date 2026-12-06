@@ -105,7 +105,7 @@ function metaSet(key, value) {
 const SITE_TEXT_DEFAULTS = {
   site_name: "CPD Lab",
   orbit_kicker: "CPD LAB · TA'LIM PLATFORMASI", orbit_test: "TEST", orbit_lesson: "DARS", orbit_result: "NATIJA", orbit_tag_1: "Attestatsiya", orbit_tag_2: "TKT", orbit_tag_3: "Metodika", orbit_tag_4: "Amaliy mashq",
-  nav_home: "Bosh sahifa", nav_attestation: "Attestatsiya", nav_tkt: "TKT", nav_duel: "Duel", nav_plans: "Tariflar", nav_leaderboard: "Reyting",
+  nav_home: "Bosh sahifa", nav_attestation: "Toifa testlari", nav_tkt: "TKT", nav_duel: "Duel", nav_plans: "Tariflar", nav_leaderboard: "Reyting",
   hero_eyebrow: "O'QITUVCHILAR UCHUN ONLAYN TA'LIM", hero_title: "Bilimingizni", hero_accent: "mustahkamlang.", hero_title_end: "Imtihonga tayyor bo'ling.", hero_description: "Attestatsiya va TKT uchun testlar, video darslar hamda metodik materiallar. O'z maqsadingizga mos yo'nalishni tanlab, o'z sur'atingizda o'rganing.", hero_primary: "Bepul ro'yxatdan o'tish", hero_primary_logged: "O'qishni davom ettirish", hero_secondary: "Yo'nalishni tanlang", hero_trust_1: "O'zbek tilida", hero_trust_2: "Istalgan qurilmada", hero_trust_3: "Natija va progress nazorati", hero_note: "Yangi darslar va sinovlar platformada muntazam yangilanadi", hero_image_caption: "Ustozlar uchun amaliy tayyorlov", hero_float_mark: "TKT", hero_float_title: "TKT: 3 ta modul", hero_float_description: "Har bir modul bo'yicha alohida tayyorgarlik",
   stat_directions: "Yo'nalishlar", stat_lessons: "Video va o'quv darslari", stat_tests: "Sinov testlari", stat_test_attestation: "Attestatsiya testlari", stat_test_tkt: "TKT testlari", stat_students: "O'quvchilar", stat_note_title: "Bir maqsad sari", stat_note_description: "Reja, mashq va natija — bir joyda", program_direction_suffix: "ta yo'nalish", program_lesson_suffix: "ta dars", program_attestation_tag: "ATTESTATSIYA", program_tkt_tag: "TKT", program_practice_tag: "AMALIYOT", footer_about: "Biz haqimizda",
   overview_eyebrow: "01 / MAQSADGA QADAM", overview_title: "O'rganing. Mashq qiling.", overview_accent: "O'sishni kuzating.", overview_description: "Tayyorgarlikni kichik, tushunarli bosqichlarga ajrating. Har bir mavzu sizni bilimni amalda qo'llashga yaqinlashtiradi.", pillar_1_title: "Bilimni yangilang", pillar_1_description: "Video dars va metodik qo'llanma bilan asosiy mavzularni takrorlang.", pillar_2_title: "O'zingizni sinang", pillar_2_description: "Test va mashqlar orqali tushunganingizni tekshirib boring.", pillar_3_title: "Natijani kuzating", pillar_3_description: "Shaxsiy kabinetda progress va yakunlangan darslarni ko'ring.",
@@ -218,6 +218,10 @@ function siteTexts(includeRemoved = false) {
     const legacy = "";
     const savedValue = key === "hero_secondary" && saved[key] === "Dastur bilan tanishish" ? fallback : saved[key];
     if (key === "stat_directions" && (!String(savedValue ?? "").trim() || String(savedValue).trim().toLowerCase() === "multilevel")) {
+      result[key] = fallback;
+      continue;
+    }
+    if (key === "nav_attestation" && String(savedValue || "").trim().toLowerCase() === "attestatsiya") {
       result[key] = fallback;
       continue;
     }
@@ -509,6 +513,19 @@ db.exec(`
   file_name TEXT DEFAULT '',
   file_size INTEGER DEFAULT 0,
   body TEXT DEFAULT '',
+  created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS interactive_activity_materials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  title_en TEXT DEFAULT '',
+  body TEXT DEFAULT '',
+  body_en TEXT DEFAULT '',
+  url TEXT DEFAULT '',
+  file_id TEXT DEFAULT '',
+  file_name TEXT DEFAULT '',
+  file_size INTEGER DEFAULT 0,
   created_at TEXT NOT NULL
   );
 
@@ -2260,14 +2277,16 @@ function clearFailures(ip) {
 }
 
 /* ------------------------------------------------------------------ views */
-function navFor(user, admin, publicPage = false) {
+function navFor(user, admin, publicPage = false, lang = "uz") {
   const copy = siteTexts();
+  const attestationMenuLabel = lang === "en" ? "Category tests" : "Toifa testlari";
   if (admin && !publicPage) {
   return `<nav class="nav">
   <a href="/admin" class="active">Admin</a>
   <a href="/admin/students">O'quvchilar</a>
   <a href="/admin/activity">Faollik</a>
   <a href="/admin/site-settings">Sayt sozlamalari</a>
+  <a href="/interactive-activities">Interaktiv materiallar</a>
   <a href="/leaderboard">Reyting</a>
   <a href="/">Saytni ko'rish</a>
   <form method="post" action="/admin/logout"><button class="link" type="submit">Chiqish</button></form>
@@ -2279,7 +2298,7 @@ function navFor(user, admin, publicPage = false) {
   ${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${attestationMenuLabel}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2291,7 +2310,7 @@ function navFor(user, admin, publicPage = false) {
   ${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${attestationMenuLabel}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   <a href="/dashboard">${h(siteTexts().dashboard_page_title || "Kabinet")}</a>
@@ -2359,7 +2378,7 @@ ${seoTags}
   <span class="tag">${admin ? "Admin": "Platforma"}</span>
   </a>
   <div class="bar-right">
-  ${navFor(user, admin, publicPage)}
+  ${navFor(user, admin, publicPage, res.lang)}
   <div class="prefs">
   <div class="lang-switch" aria-label="Til">
   <a href="/lang/uz" class="lang-uz">UZ</a>
@@ -2387,12 +2406,12 @@ ${seoTags}
   <nav class="mobile-links">
   ${
   admin && !publicPage
-  ? `<a href="/admin">Admin</a><a href="/admin/students">O'quvchilar</a><a href="/admin/activity">Faollik</a><a href="/admin/site-settings">Sayt sozlamalari</a><a href="/leaderboard">Reyting</a><a href="/">Saytni ko'rish</a>
+  ? `<a href="/admin">Admin</a><a href="/admin/students">O'quvchilar</a><a href="/admin/activity">Faollik</a><a href="/admin/site-settings">Sayt sozlamalari</a><a href="/interactive-activities">Interaktiv materiallar</a><a href="/leaderboard">Reyting</a><a href="/">Saytni ko'rish</a>
   <form method="post" action="/admin/logout"><button class="mobile-link-btn" type="submit">Chiqish</button></form>`
    : `${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${res.lang === "en" ? "Category tests" : "Toifa testlari"}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2439,7 +2458,7 @@ ${body}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("footer_directions") ? `<a href="/#directions">Yo'nalishlar</a>` : ""}
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${h(copy.nav_attestation)}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${res.lang === "en" ? "Category tests" : "Toifa testlari"}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -5526,6 +5545,67 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { offset: session.offset, complete: session.offset === session.size });
   }
 
+  if (p === "/interactive-activities/material/save" && method === "POST") {
+    if (!admin) return redirect(res, "/admin/login");
+    const id = Number(fields.id || 0);
+    const existing = id ? db.prepare("SELECT * FROM interactive_activity_materials WHERE id = ?").get(id) : null;
+    if (id && !existing) return redirect(res, "/interactive-activities?err=missing");
+    const title = String(fields.title || "").trim().slice(0, 180);
+    const titleEn = String(fields.title_en || "").trim().slice(0, 180);
+    const bodyText = String(fields.body || "").trim().slice(0, 10000);
+    const bodyEn = String(fields.body_en || "").trim().slice(0, 10000);
+    const resourceUrl = String(fields.url || "").trim().slice(0, 1000);
+    const file = files.file;
+    if (!title || (resourceUrl && !/^https?:\/\//i.test(resourceUrl))) return redirect(res, "/interactive-activities?err=required");
+    if (file && file.size > MAX_UPLOAD) return redirect(res, "/interactive-activities?err=large");
+    if (!bodyText && !bodyEn && !resourceUrl && !(file && file.size) && !(existing && existing.file_id)) return redirect(res, "/interactive-activities?err=content");
+    let fileId = existing?.file_id || "";
+    let fileName = existing?.file_name || "";
+    let fileSize = Number(existing?.file_size) || 0;
+    if (file && file.size) {
+      const ext = path.extname(file.name || "").toLowerCase();
+      const allowed = new Set([".pdf", ".docx", ".pptx", ".xlsx", ".jpg", ".jpeg", ".png", ".webp", ".txt"]);
+      if (!allowed.has(ext)) return redirect(res, "/interactive-activities?err=type");
+      if (ext === ".pdf" && file.buffer.subarray(0, 4).toString() !== "%PDF") return redirect(res, "/interactive-activities?err=type");
+      fileId = `${randomBytes(12).toString("hex")}${ext}`;
+      fileName = path.basename(file.name).slice(0, 180);
+      fileSize = file.size;
+      fs.writeFileSync(path.join(STORAGE_DIR, fileId), file.buffer);
+    }
+    if (existing) {
+      db.prepare(`UPDATE interactive_activity_materials SET title = ?, title_en = ?, body = ?, body_en = ?, url = ?, file_id = ?, file_name = ?, file_size = ? WHERE id = ?`)
+        .run(title, titleEn, bodyText, bodyEn, resourceUrl, fileId, fileName, fileSize, existing.id);
+      if (file && file.size && existing.file_id && existing.file_id !== fileId) fs.promises.unlink(path.join(STORAGE_DIR, existing.file_id)).catch(() => {});
+    } else {
+      db.prepare(`INSERT INTO interactive_activity_materials (title, title_en, body, body_en, url, file_id, file_name, file_size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(title, titleEn, bodyText, bodyEn, resourceUrl, fileId, fileName, fileSize, nowISO());
+    }
+    return redirect(res, "/interactive-activities?saved=1");
+  }
+
+  if (p === "/interactive-activities/material/delete" && method === "POST") {
+    if (!admin) return redirect(res, "/admin/login");
+    const row = db.prepare("SELECT * FROM interactive_activity_materials WHERE id = ?").get(Number(fields.id || 0));
+    if (row) {
+      db.prepare("DELETE FROM interactive_activity_materials WHERE id = ?").run(row.id);
+      if (row.file_id) fs.promises.unlink(path.join(STORAGE_DIR, row.file_id)).catch(() => {});
+    }
+    return redirect(res, "/interactive-activities?deleted=1");
+  }
+
+  const interactiveMaterialMatch = p.match(/^\/activity-material\/(\d+)$/);
+  if (interactiveMaterialMatch && method === "GET") {
+    const row = db.prepare("SELECT * FROM interactive_activity_materials WHERE id = ?").get(Number(interactiveMaterialMatch[1]));
+    if (!row?.file_id) return notFound(res, user, admin);
+    const filePath = path.join(STORAGE_DIR, row.file_id);
+    if (!fs.existsSync(filePath)) return notFound(res, user, admin);
+    const ext = path.extname(row.file_name || row.file_id).toLowerCase();
+    const mime = ({ ".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" })[ext] || "application/octet-stream";
+    res.writeHead(200, { "Content-Type": mime, "Content-Length": fs.statSync(filePath).size, "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(row.file_name || "material")}`, "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400" });
+    fs.createReadStream(filePath).pipe(res);
+    return;
+  }
+
   if ((p === "/interactive-activities" || p === "/cpd-activities") && method === "GET") {
     const en = res.lang === "en";
     const t = (uz, english) => en ? english : uz;
@@ -5543,7 +5623,27 @@ const server = http.createServer(async (req, res) => {
       { title: t("4. Sentence Auction — xatoni top", "4. Sentence Auction — spot the error"), meta: "B1–B2 · 10 min · sentence list, board", purpose: t("Maqsad: maqsadli grammatikani tahlil qilish va tuzatishni asoslash.", "Purpose: notice target grammar and justify corrections."), steps: t("Guruhlarga 8–10 gap bering: ayrimlari to'g'ri, ayrimlarida shu mavzuga oid xato bo'lsin (masalan, past simple/present perfect). Har guruh 100 ball bilan to'g'ri deb hisoblagan gaplarga 'taklif' beradi. Javoblarni oching: to'g'ri gapdan ball oladi, xato gapni sabab bilan tuzatsa bonus oladi.", "Give groups 8–10 sentences, some correct and some with a target error (for example, past simple/present perfect). Each group bids from 100 points on sentences they think are correct. Reveal answers: earn points for correct choices and a bonus for correcting an error with a reason."), check: t("Misol: 'I have seen him yesterday' → 'I saw him yesterday.' O'quvchidan qoidani aytishdan tashqari, vaqt ko'rsatkichini ko'rsatishini so'rang.", "Example: 'I have seen him yesterday' → 'I saw him yesterday.' Ask learners to point to the time marker as well as name the rule."), sheet: false },
       { title: t("5. Speaking Cards: Choose and Defend", "5. Speaking Cards: Choose and Defend"), meta: "B1–B2 · 10–12 min · prompt cards", purpose: t("Maqsad: fikr bildirish, navbat bilan gapirish va dalil keltirish.", "Purpose: practise giving opinions, turn-taking, and supporting ideas."), steps: t("Vaziyat: 'Maktab birini tanlaydi: ko'proq kitob, sport jihozlari yoki ingliz tili klubi. Qaysi biri foydaliroq?' Guruhda rol bering: fikr bildiruvchi, savol beruvchi, xulosa qiluvchi. 1 daqiqa tayyorlanish, 4 daqiqa muhokama, so'ng rollarni almashtiring.", "Prompt: 'The school can choose one: more books, sports equipment, or an English club. Which would help most?' Assign roles: speaker, questioner, summariser. Give one minute to prepare and four minutes to discuss, then rotate roles."), check: t("Tayanch iboralar: 'In my view…', 'I see your point, but…', 'Could you give an example?', 'To sum up…' Kuzatuvchi har bir qatnashchining kamida bir dalilini belgilaydi.", "Language support: 'In my view…', 'I see your point, but…', 'Could you give an example?', 'To sum up…' The observer notes one reason from each participant."), sheet: false }
     ];
-    const cards = activities.map((item) => `<article class="card resource-card"><div class="resource-meta">${h(item.meta)}</div><h2>${h(item.title)}</h2><p><strong>${t("Maqsad", "Aim")}:</strong> ${h(item.purpose.replace(/^.*?:\s*/, ""))}</p><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(isCpd ? (item.sheet ? t("Kuzatuv/refleksiya varag'i va ruchka", "Observation/reflection sheet and pen") : t("Dars rejasi yoki doska", "Lesson plan or board")) : item.meta.split("·").slice(-1)[0].trim())}</p>${canSeeStaffNotes ? `<p><strong>${t("O'tkazish tartibi", "How to run it")}:</strong> ${h(item.steps)}</p>` : ""}<div class="resource-check"><strong>${t("Kuzatish / yakun", "Look for / wrap-up")}:</strong> ${h(item.check)}</div></article>`).join("");
+    let cards = activities.map((item) => `<article class="card resource-card"><div class="resource-meta">${h(item.meta)}</div><h2>${h(item.title)}</h2><p><strong>${t("Maqsad", "Aim")}:</strong> ${h(item.purpose.replace(/^.*?:\s*/, ""))}</p><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(isCpd ? (item.sheet ? t("Kuzatuv/refleksiya varag'i va ruchka", "Observation/reflection sheet and pen") : t("Dars rejasi yoki doska", "Lesson plan or board")) : item.meta.split("·").slice(-1)[0].trim())}</p>${canSeeStaffNotes ? `<p><strong>${t("O'tkazish tartibi", "How to run it")}:</strong> ${h(item.steps)}</p>` : ""}<div class="resource-check"><strong>${t("Kuzatish / yakun", "Look for / wrap-up")}:</strong> ${h(item.check)}</div></article>`).join("");
+    if (!isCpd) {
+      const rows = db.prepare("SELECT * FROM interactive_activity_materials ORDER BY id DESC").all();
+      const safeText = (value) => h(value || "").replace(/\r?\n/g, "<br>");
+      const editor = (row = null) => `<details class="card resource-admin-editor"${row ? "" : " open"}><summary>${row ? t("Materialni tahrirlash", "Edit material") : t("Admin: material qo'shish", "Admin: add material")}</summary><form method="post" action="/interactive-activities/material/save" enctype="multipart/form-data" class="form"><input type="hidden" name="id" value="${row ? Number(row.id) : ""}"><div class="field"><label>${t("Sarlavha (o'zbekcha)", "Title (Uzbek)")}</label><input name="title" maxlength="180" required value="${h(row?.title || "")}"></div><div class="field"><label>${t("Sarlavha (inglizcha)", "Title (English)")}</label><input name="title_en" maxlength="180" value="${h(row?.title_en || "")}"></div><div class="field"><label>${t("Tavsif yoki ko'rsatma (o'zbekcha)", "Description or instructions (Uzbek)")}</label><textarea name="body" rows="4" maxlength="10000">${h(row?.body || "")}</textarea></div><div class="field"><label>${t("Tavsif yoki ko'rsatma (inglizcha)", "Description or instructions (English)")}</label><textarea name="body_en" rows="4" maxlength="10000">${h(row?.body_en || "")}</textarea></div><div class="field"><label>${t("Material havolasi (ixtiyoriy)", "Material link (optional)")}</label><input type="url" name="url" maxlength="1000" value="${h(row?.url || "")}" placeholder="https://..."></div><div class="field"><label>${t("Fayl yuklash (PDF, DOCX, PPTX, XLSX, rasm yoki TXT)", "Upload file (PDF, DOCX, PPTX, XLSX, image or TXT)")}</label><input type="file" name="file" accept=".pdf,.docx,.pptx,.xlsx,.jpg,.jpeg,.png,.webp,.txt">${row?.file_name ? `<small class="muted">${t("Hozirgi fayl", "Current file")}: ${h(row.file_name)}</small>` : ""}</div><button class="btn btn-primary" type="submit">${t("Saqlash", "Save")}</button></form></details>`;
+      const resourceCards = rows.map((row) => {
+        const title = en && row.title_en ? row.title_en : row.title;
+        const description = en && row.body_en ? row.body_en : row.body;
+        return `<article class="card resource-card"><h2>${h(title)}</h2>${description ? `<p>${safeText(description)}</p>` : ""}<div class="actions">${row.file_id ? `<a class="btn btn-ghost btn-sm" href="/activity-material/${Number(row.id)}">${t("Materialni yuklab olish", "Download material")}${row.file_name ? ` · ${h(row.file_name)}` : ""}</a>` : ""}${row.url ? `<a class="btn btn-ghost btn-sm" href="${h(row.url)}" target="_blank" rel="noopener noreferrer">${t("Havolani ochish", "Open link")}</a>` : ""}</div>${admin ? `${editor(row)}<form method="post" action="/interactive-activities/material/delete" onsubmit="return confirm('${t("Material o‘chirilsinmi?", "Delete this material?")}')"><input type="hidden" name="id" value="${Number(row.id)}"><button class="btn btn-sm btn-danger" type="submit">${t("O'chirish", "Delete")}</button></form>` : ""}</article>`;
+      }).join("");
+      const benefits = [
+        [t("Tayyorgarlikni osonlashtiradi", "Makes exam prep clearer"), t("Attestatsiya va TKT mashq testlari qaysi mavzularni mustahkamlash kerakligini ko‘rsatadi va o‘z sur’atingizda shug‘ullanishga yordam beradi.", "Attestation and TKT practice tests help teachers spot gaps early and practise at their own pace.")],
+        [t("Darsga jonli g‘oyalar beradi", "Supports lively classroom teaching"), t("Tayyor o‘yinlar, boshlang‘ich mashqlar va gapirish kartochkalari darsga tayyorgarlik vaqtini tejaydi va o‘quvchilarni faollashtiradi.", "Ready-to-use warm-ups, speaking cards, and mini-games save planning time and help students speak more actively.")],
+        [t("Hamkorlik va tahlilni yo‘lga qo‘yadi", "Encourages peer growth and reflection"), t("Dars kuzatuvi varaqchalari, muhokama savollari va refleksiya namunalari hamkasblar bilan birga o‘sishga yordam beradi.", "Peer observation sheets, discussion prompts, and reflection examples support practical teamwork and self-review.")],
+        [t("Jonli qiziqish va rag‘bat uyg‘otadi", "Adds energy and friendly challenge"), t("DUEL o‘yini takrorlashni o‘qituvchilar va o‘quvchilar uchun qiziqarli hamda raqobatli jarayonga aylantiradi.", "The DUEL game makes review more engaging and lively for teachers and learners.")]
+      ].map(([title, text]) => `<article class="card resource-card"><h2>${h(title)}</h2><p>${h(text)}</p></article>`).join("");
+      const notice = url.searchParams.get("saved") === "1" ? alertBox(t("Material saqlandi.", "Material saved."), "success") : url.searchParams.get("deleted") === "1" ? alertBox(t("Material o‘chirildi.", "Material deleted."), "success") : "";
+      const errorCode = String(url.searchParams.get("err") || "");
+      const errorMessage = ({ required: t("Sarlavhani to‘ldiring va havolani tekshiring.", "Enter a title and check the link."), content: t("Tavsif, havola yoki fayldan kamida bittasini kiriting.", "Add a description, link, or file."), large: t("Fayl hajmi ruxsat etilgan limitdan oshdi.", "The file exceeds the allowed size."), type: t("Ruxsat etilgan fayl turini tanlang.", "Choose a supported file type."), missing: t("Material topilmadi.", "Material not found.") })[errorCode] || "";
+      cards = `${notice}${errorMessage ? alertBox(errorMessage, "error") : ""}${benefits}${admin ? editor() : ""}${rows.length ? resourceCards : `<div class="card empty"><h2>${t("Hozircha qo‘shimcha materiallar yo‘q", "No extra materials yet")}</h2><p class="muted">${t("Admin yangi dars faoliyatlari va fayllarni shu yerda joylaydi.", "The admin can add classroom activities and files here.")}</p></div>`}`;
+    }
     const body = `<section class="resource-page"><div class="page-head"><div><span class="eyebrow">${isCpd ? t("MAKTAB JAMOASI UCHUN", "FOR THE SCHOOL TEAM") : t("SINFDA QO'LLASH UCHUN", "READY FOR THE CLASSROOM")}</span><h1>${isCpd ? t("CPD Activities for Professionals", "CPD Activities for Professionals") : t("Interactive Activities for English Lessons", "Interactive Activities for English Lessons")}</h1><p class="lead">${isCpd ? t("16-maktab ingliz tili o'qituvchilari uchun hamkorlikda bajariladigan kuzatuv, muhokama va refleksiya vositalari.", "Collaborative observation, discussion, and reflection tools for the English teaching team at School No. 16.") : t("A2–B2 darajalariga mos, darsda darhol qo'llash mumkin bo'lgan qisqa o'yin va speaking topshiriqlari.", "Short games and speaking tasks for A2–B2 learners, ready to use in class.")}</p></div><button class="btn btn-sm resource-print" type="button" onclick="window.print()">${t("Chop etish / PDF", "Print / Save as PDF")}</button></div>${canSeeStaffNotes ? `<div class="resource-note">${isCpd ? t("Foydalanish: oyiga bir marta 30–45 daqiqalik metodbirlashma tanlang. Kuzatuvni rivojlantirish uchun o'tkazing; qaydlarni o'quvchi nomlarisiz, dalil va keyingi qadam bilan saqlang. Har bir maktab o'z attestatsiya talablarini tekshiradi.", "Suggested use: set aside a 30–45 minute monthly team meeting. Keep observation developmental; record evidence and next steps without learner names. Check your school's current attestation requirements.") : t("Moslashtirish: sinf hajmi va vaqtga qarab juftlik/guruhlarni o'zgartiring. Xato uchun emas, mazmunli urinish va o'zaro tinglash uchun rag'bat bering. Har bir topshiriqda til tayanchini doskada qoldiring.", "Adapt groups and timing to your class. Reward meaningful attempts and listening, not just error-free answers. Leave the language support visible on the board.")}</div>` : ""}<div class="resource-grid">${cards}</div>${isCpd ? `<article class="card resource-card printable-sheet"><h2>${t("Kuzatuv va refleksiya varag'i", "Observation and reflection sheet")}</h2><p>${t("O'qituvchi (ixtiyoriy): __________  Sana: __________  Dars / sinf: __________  Kelishilgan fokus: __________", "Teacher (optional): __________  Date: __________  Lesson / class: __________  Agreed focus: __________")}</p><ol><li>${t("Aniq kuzatilgan dalil (nima bo'ldi?): ______________________________", "Observed evidence (what happened?): ______________________________")}</li><li>${t("Bu o'quvchilar o'rganishiga qanday ta'sir qildi? ____________________", "How did this affect learner participation or understanding? __________")}</li><li>${t("O'qituvchining kuchli tomoni: ___________________________________", "A strength to build on: __________________________________________")}</li><li>${t("Keyingi safar sinab ko'riladigan bitta qadam: ______________________", "One next step to try: _____________________________________________")}</li><li>${t("Qayta ko'rish sanasi / natijani bilish usuli: ______________________", "Review date / how we will check impact: ___________________________")}</li></ol>${canSeeStaffNotes ? `<p class="muted small">${t("Kuzatuv tavsifi baholash emas: xulosani dalil bilan bog'lang va maxfiylikni saqlang.", "Observation supports learning, not rating: link conclusions to evidence and protect confidentiality.")}</p>` : ""}</article>` : ""}</section>`;
     send(res, 200, layout({ title: isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons", body, user, admin, seo: { path: p, title: `${isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons"} | CPD Lab`, description: isCpd ? "Collaborative peer observation, discussion, and reflection resources for English teachers." : "Ready-to-use English warm-ups, vocabulary, grammar, and speaking activities for A2–B2." } }));
     return;
@@ -5591,9 +5691,34 @@ const server = http.createServer(async (req, res) => {
     }
   }
   const copy = siteTexts();
-  const aboutChecks = [copy.about_check_1, copy.about_check_2, copy.about_check_3, copy.about_check_4]
-    .filter((value) => String(value || "").trim())
-    .map((value) => `<li>${h(value)}</li>`).join("");
+  const aboutStory = res.lang === "en" ? {
+    title: "Why I Created CPD Lab",
+    intro: "After years of teaching and going through projects and Champion Teacher experiences, one clear thought stayed with me: teachers should not have to grow alone. Between busy lessons, attestation and TKT preparation, and looking for fresh ideas, useful materials often end up scattered across different places. I wanted to build a simple, welcoming space where teachers can gather, practice regularly, and support one another.",
+    whyTitle: "Why “CPD Lab”?",
+    why: "This space is not about one person — it is a shared circle where teachers grow together. I chose the word Lab because real professional growth happens through trying things out: testing an idea in class, learning from what did not go as planned, talking things through with colleagues, writing honest reflections, and moving forward step by step.",
+    helpTitle: "How CPD Lab Helps Teachers",
+    items: [
+      ["Makes exam prep clearer", "Attestation and TKT practice tests help teachers spot gaps early and practice steadily at their own pace."],
+      ["Supports lively classroom teaching", "Interactive Activities for English Lessons offers ready-to-use warm-ups, speaking cards, and mini-games that save planning time and help students speak more actively."],
+      ["Encourages peer growth and reflection", "CPD Activities for Professionals provides peer observation sheets, discussion prompts, and reflection examples for practical teamwork and self-review."],
+      ["Adds energy and friendly challenge", "The DUEL game makes review more engaging and lively for both teachers and learners."]
+    ],
+    close: "CPD Lab is a down-to-earth workshop where educators share what works, learn side by side, and make everyday lessons more meaningful. Let’s grow here together."
+  } : {
+    title: "Nima uchun CPD Lab’ni yaratdim?",
+    intro: "Yillar davomida dars berib, turli loyihalar va o‘qituvchilar uchun o‘tkazilgan Champion Teacher tajribasidan o‘tganimdan keyin menda bir muhim fikr pishib yetildi: o‘qituvchi o‘zining kasbiy o‘sishida yolg‘iz qolmasligi kerak. Kundalik darslar, attestatsiya va TKTga tayyorgarlik, yangi usullarni izlash — bularning bariga vaqt va kuch kerak, ko‘pincha esa foydali materiallar har joyda sochilib yotadi. Shu ehtiyojdan kelib chiqib, ustozlar bir joyda to‘planib, o‘rganadigan va bir-birini qo‘llab-quvvatlaydigan qulay maydon yaratishni xohladim.",
+    whyTitle: "Nima uchun aynan “CPD Lab”?",
+    why: "Bu joy bitta odamning shaxsiy sahifasi emas — bu ustozlar birga o‘sadigan umumiy davra. Lab so‘zi menga juda yaqin, chunki haqiqiy kasbiy rivojlanish quruq nazariya emas, balki tajriba: darsda biror usulni sinab ko‘rish, xatodan qo‘rqmaslik, muhokama qilish, refleksiya yozish va yana oldinga yurishdir.",
+    helpTitle: "CPD Lab ustozlarga qanday yordam beradi?",
+    items: [
+      ["Tayyorgarlikni osonlashtiradi", "Attestatsiya va TKT mashq testlari orqali qaysi mavzuda mustahkamlash kerakligini tez ko‘rish va o‘z sur’atingizda shug‘ullanish imkonini beradi."],
+      ["Darsga jonli g‘oyalar beradi", "Interactive Activities for English Lessons bo‘limidagi tayyor o‘yinlar, boshlang‘ich mashqlar va gapirish kartochkalari darsga kirishdan oldin vaqtni tejaydi va o‘quvchilarni faollashtiradi."],
+      ["Hamkorlik va tahlilni yo‘lga qo‘yadi", "CPD Activities for Professionals bo‘limidagi o‘zaro dars kuzatuvi varaqchalari, muhokama savollari va refleksiya namunalari hamkasblar bilan birga o‘sishga yordam beradi."],
+      ["Jonli qiziqish va rag‘bat uyg‘otadi", "DUEL o‘yini ham o‘qituvchilar, ham o‘quvchilar uchun takrorlashni qiziqarli va raqobatli jarayonga aylantiradi."]
+    ],
+    close: "CPD Lab — ustozlar bir-biridan o‘rganadigan, tajriba almashadigan va darslarini yanada mazmunli qiladigan oddiy va samimiy ustaxona. Keling, shu maydonda birga o‘saylik."
+  };
+  const aboutStoryItems = aboutStory.items.map(([title, text]) => `<article class="card about-story-card"><h3>${h(title)}</h3><p>${h(text)}</p></article>`).join("");
   const featureCards = [
     ["book", copy.feature_pdf_title, copy.feature_pdf_description],
     ["play", copy.feature_video_title, copy.feature_video_description],
@@ -5683,18 +5808,14 @@ const server = http.createServer(async (req, res) => {
   </section>
 
   <section class="section about" id="about" data-home-section="about">
-  <div class="wrap about-grid">
-  <div>
-  <span class="eyebrow">${h(copy.about_eyebrow)}</span>
-  <h2>${h(copy.about_title)}</h2>
-  <p class="muted">${h(copy.about_description)}</p>
-  ${aboutChecks ? `<ul class="check-list">${aboutChecks}</ul>` : ""}
-  </div>
-  <div class="about-art">
-  <div class="about-mark">H</div>
-  <b>${h(copy.about_card_title)}</b>
-  <p>${h(copy.about_card_description)}</p>
-  </div>
+  <div class="wrap about-story">
+    <span class="eyebrow">${h(copy.about_eyebrow)}</span>
+    <h2>${h(aboutStory.title)}</h2>
+    <p class="muted about-story-intro">${h(aboutStory.intro)}</p>
+    <article class="card about-story-why"><h3>${h(aboutStory.whyTitle)}</h3><p>${h(aboutStory.why)}</p></article>
+    <h3 class="about-story-heading">${h(aboutStory.helpTitle)}</h3>
+    <div class="about-story-grid">${aboutStoryItems}</div>
+    <p class="about-story-close">${h(aboutStory.close)}</p>
   </div>
   </section>
 
