@@ -529,6 +529,23 @@ db.exec(`
   created_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS interactive_activity_cards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  card_key TEXT NOT NULL UNIQUE,
+  category TEXT NOT NULL,
+  title_uz TEXT NOT NULL,
+  title_en TEXT DEFAULT '',
+  level TEXT DEFAULT '',
+  duration TEXT DEFAULT '',
+  materials_uz TEXT DEFAULT '',
+  materials_en TEXT DEFAULT '',
+  steps_uz TEXT DEFAULT '[]',
+  steps_en TEXT DEFAULT '[]',
+  is_published INTEGER NOT NULL DEFAULT 1,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS duels (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   code TEXT NOT NULL UNIQUE,
@@ -5583,6 +5600,40 @@ const server = http.createServer(async (req, res) => {
     return redirect(res, "/interactive-activities?saved=1");
   }
 
+  if (p === "/interactive-activities/card/save" && method === "POST") {
+    if (!admin) return redirect(res, "/admin/login");
+    const id = Number(fields.id || 0);
+    const existing = id ? db.prepare("SELECT * FROM interactive_activity_cards WHERE id = ?").get(id) : null;
+    if (id && !existing) return redirect(res, "/interactive-activities?err=missing_card");
+    const category = ["warmup", "speaking", "vocab"].includes(String(fields.category)) ? String(fields.category) : "warmup";
+    const titleUz = String(fields.title_uz || "").trim().slice(0, 180);
+    const titleEn = String(fields.title_en || "").trim().slice(0, 180);
+    const level = String(fields.level || "").trim().slice(0, 60);
+    const duration = String(fields.duration || "").trim().slice(0, 60);
+    const materialsUz = String(fields.materials_uz || "").trim().slice(0, 500);
+    const materialsEn = String(fields.materials_en || "").trim().slice(0, 500);
+    const parseSteps = (value) => JSON.stringify(String(value || "").split(/\r?\n/).map((step) => step.trim().slice(0, 500)).filter(Boolean).slice(0, 8));
+    const stepsUz = parseSteps(fields.steps_uz);
+    const stepsEn = parseSteps(fields.steps_en);
+    const published = fields.is_published === "1" ? 1 : 0;
+    if (!titleUz) return redirect(res, "/interactive-activities?err=required_card");
+    if (existing) {
+      db.prepare(`UPDATE interactive_activity_cards SET category = ?, title_uz = ?, title_en = ?, level = ?, duration = ?, materials_uz = ?, materials_en = ?, steps_uz = ?, steps_en = ?, is_published = ? WHERE id = ?`)
+        .run(category, titleUz, titleEn, level, duration, materialsUz, materialsEn, stepsUz, stepsEn, published, existing.id);
+    } else {
+      const position = Number(db.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS next_position FROM interactive_activity_cards WHERE category = ?").get(category).next_position);
+      db.prepare(`INSERT INTO interactive_activity_cards (card_key, category, title_uz, title_en, level, duration, materials_uz, materials_en, steps_uz, steps_en, is_published, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(`custom-${randomBytes(8).toString("hex")}`, category, titleUz, titleEn, level, duration, materialsUz, materialsEn, stepsUz, stepsEn, published, position, nowISO());
+    }
+    return redirect(res, "/interactive-activities?saved_card=1");
+  }
+
+  if (p === "/interactive-activities/card/delete" && method === "POST") {
+    if (!admin) return redirect(res, "/admin/login");
+    db.prepare("DELETE FROM interactive_activity_cards WHERE id = ?").run(Number(fields.id || 0));
+    return redirect(res, "/interactive-activities?deleted_card=1");
+  }
+
   if (p === "/interactive-activities/material/delete" && method === "POST") {
     if (!admin) return redirect(res, "/admin/login");
     const row = db.prepare("SELECT * FROM interactive_activity_materials WHERE id = ?").get(Number(fields.id || 0));
@@ -5657,11 +5708,39 @@ const server = http.createServer(async (req, res) => {
           ]
         }
       ];
-      const benefits = classroomGroups.map((group) => `<section class="card resource-card activity-group"><h2>${h(group.title)}</h2><div class="activity-group-list">${group.items.map((item) => `<article class="activity-mini"><div class="resource-meta">${h(item.meta)}</div><h3>${h(item.title)}</h3><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(item.materials)}</p><strong>${t("Qadam-baqadam", "How to run it")}:</strong><ol>${item.steps.map((step) => `<li>${h(step)}</li>`).join("")}</ol></article>`).join("")}</div></section>`).join("");
-      const notice = url.searchParams.get("saved") === "1" ? alertBox(t("Material saqlandi.", "Material saved."), "success") : url.searchParams.get("deleted") === "1" ? alertBox(t("Material o‘chirildi.", "Material deleted."), "success") : "";
+      const groupKeys = ["warmup", "speaking", "vocab"];
+      if (!db.prepare("SELECT COUNT(*) AS count FROM interactive_activity_cards").get().count) {
+        const insertSeed = db.prepare(`INSERT OR IGNORE INTO interactive_activity_cards (card_key, category, title_uz, title_en, level, duration, materials_uz, materials_en, steps_uz, steps_en, is_published, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`);
+        const seed = db.transaction(() => classroomGroups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
+          const [level = "", duration = ""] = item.meta.split("·").map((part) => part.trim());
+          const steps = JSON.stringify(item.steps);
+          insertSeed.run(`${groupKeys[groupIndex]}-${itemIndex + 1}`, groupKeys[groupIndex], item.title, item.title, level, duration, item.materials, item.materials, steps, steps, itemIndex + 1, nowISO());
+        })));
+        seed();
+      }
+      const categoryTitles = Object.fromEntries(groupKeys.map((key, index) => [key, classroomGroups[index].title]));
+      const activityRows = db.prepare(`SELECT * FROM interactive_activity_cards ${admin ? "" : "WHERE is_published = 1"} ORDER BY CASE category WHEN 'warmup' THEN 1 WHEN 'speaking' THEN 2 WHEN 'vocab' THEN 3 ELSE 4 END, position, id`).all();
+      const parseSteps = (value) => { try { const parsed = JSON.parse(value || "[]"); return Array.isArray(parsed) ? parsed : []; } catch { return []; } };
+      const cardEditor = (row = null) => {
+        const stepsUz = row ? parseSteps(row.steps_uz).join("\n") : "";
+        const stepsEn = row ? parseSteps(row.steps_en).join("\n") : "";
+        return `<details class="card resource-admin-editor"${row ? "" : " open"}><summary>${row ? t("Kartochkani tahrirlash", "Edit activity card") : t("Admin: kartochka qo'shish", "Admin: add an activity card")}</summary><form method="post" action="/interactive-activities/card/save" class="form"><input type="hidden" name="id" value="${row ? Number(row.id) : ""}"><div class="field"><label>${t("Toifa", "Category")}</label><select name="category"><option value="warmup"${row?.category === "warmup" ? " selected" : ""}>${t("Warm-up / Ice-breaker", "Warm-up / Ice-breaker")}</option><option value="speaking"${row?.category === "speaking" ? " selected" : ""}>Speaking & Debate</option><option value="vocab"${row?.category === "vocab" ? " selected" : ""}>Vocabulary & Grammar</option></select></div><div class="field"><label>${t("Sarlavha (o'zbekcha)", "Title (Uzbek)")}</label><input name="title_uz" maxlength="180" required value="${h(row?.title_uz || "")}"></div><div class="field"><label>${t("Sarlavha (inglizcha)", "Title (English)")}</label><input name="title_en" maxlength="180" value="${h(row?.title_en || "")}"></div><div class="field"><label>${t("Daraja", "Level")}</label><input name="level" maxlength="60" value="${h(row?.level || "")}"></div><div class="field"><label>${t("Davomiyligi", "Duration")}</label><input name="duration" maxlength="60" value="${h(row?.duration || "")}"></div><div class="field"><label>${t("Jihozlar (o'zbekcha)", "Materials (Uzbek)")}</label><input name="materials_uz" maxlength="500" value="${h(row?.materials_uz || "")}"></div><div class="field"><label>${t("Jihozlar (inglizcha)", "Materials (English)")}</label><input name="materials_en" maxlength="500" value="${h(row?.materials_en || "")}"></div><div class="field"><label>${t("Qadamlar (o'zbekcha, har qadam yangi qatorda)", "Steps (Uzbek, one per line)")}</label><textarea name="steps_uz" rows="5" maxlength="4000">${h(stepsUz)}</textarea></div><div class="field"><label>${t("Qadamlar (inglizcha, har qadam yangi qatorda)", "Steps (English, one per line)")}</label><textarea name="steps_en" rows="5" maxlength="4000">${h(stepsEn)}</textarea></div><label class="field"><input type="checkbox" name="is_published" value="1"${!row || row.is_published ? " checked" : ""}> ${t("O'quvchilarga ko'rsatish (belgilanmasa qoralama bo'ladi)", "Show to learners (unchecked means draft)")}</label><button class="btn btn-primary" type="submit">${t("Saqlash", "Save")}</button></form></details>`;
+      };
+      const benefits = groupKeys.map((key) => {
+        const groupCards = activityRows.filter((row) => row.category === key);
+        if (!groupCards.length) return "";
+        return `<section class="card resource-card activity-group"><h2>${h(categoryTitles[key])}</h2><div class="activity-group-list">${groupCards.map((row) => {
+          const title = en && row.title_en ? row.title_en : row.title_uz;
+          const materials = en && row.materials_en ? row.materials_en : row.materials_uz;
+          const steps = parseSteps(en && row.steps_en ? row.steps_en : row.steps_uz);
+          const meta = [row.level, row.duration].filter(Boolean).join(" · ");
+          return `<article class="activity-mini">${admin && !row.is_published ? `<span class="badge">${t("Qoralama", "Draft")}</span>` : ""}<div class="resource-meta">${h(meta)}</div><h3>${h(title)}</h3><p><strong>${t("Jihozlar", "Materials")}:</strong> ${h(materials)}</p><strong>${t("Qadam-baqadam", "How to run it")}:</strong><ol>${steps.map((step) => `<li>${h(step)}</li>`).join("")}</ol>${admin ? `${cardEditor(row)}<form method="post" action="/interactive-activities/card/delete" onsubmit="return confirm('${t("Kartochka o‘chirilsinmi?", "Delete this card?")}')"><input type="hidden" name="id" value="${Number(row.id)}"><button class="btn btn-sm btn-danger" type="submit">${t("O'chirish", "Delete")}</button></form>` : ""}</article>`;
+        }).join("")}</div></section>`;
+      }).join("");
+      const notice = url.searchParams.get("saved_card") === "1" ? alertBox(t("Faoliyat kartochkasi saqlandi.", "Activity card saved."), "success") : url.searchParams.get("deleted_card") === "1" ? alertBox(t("Kartochka o‘chirildi.", "Card deleted."), "success") : url.searchParams.get("saved") === "1" ? alertBox(t("Material saqlandi.", "Material saved."), "success") : url.searchParams.get("deleted") === "1" ? alertBox(t("Material o‘chirildi.", "Material deleted."), "success") : "";
       const errorCode = String(url.searchParams.get("err") || "");
       const errorMessage = ({ required: t("Sarlavhani to‘ldiring va havolani tekshiring.", "Enter a title and check the link."), content: t("Tavsif, havola yoki fayldan kamida bittasini kiriting.", "Add a description, link, or file."), large: t("Fayl hajmi ruxsat etilgan limitdan oshdi.", "The file exceeds the allowed size."), type: t("Ruxsat etilgan fayl turini tanlang.", "Choose a supported file type."), missing: t("Material topilmadi.", "Material not found.") })[errorCode] || "";
-      cards = `${notice}${errorMessage ? alertBox(errorMessage, "error") : ""}${benefits}${admin ? editor() : ""}${rows.length ? resourceCards : `<div class="card empty"><h2>${t("Hozircha qo‘shimcha materiallar yo‘q", "No extra materials yet")}</h2><p class="muted">${t("Admin yangi dars faoliyatlari va fayllarni shu yerda joylaydi.", "The admin can add classroom activities and files here.")}</p></div>`}`;
+      cards = `${notice}${errorMessage ? alertBox(errorMessage, "error") : ""}${benefits || (!admin ? `<div class="card empty"><h2>${t("Hozircha e'lon qilingan faoliyatlar yo'q", "No published activities yet")}</h2></div>` : "")}${admin ? `${cardEditor()}${editor()}` : ""}${rows.length ? resourceCards : `<div class="card empty"><h2>${t("Hozircha qo‘shimcha materiallar yo‘q", "No extra materials yet")}</h2><p class="muted">${t("Admin yangi dars faoliyatlari va fayllarni shu yerda joylaydi.", "The admin can add classroom activities and files here.")}</p></div>`}`;
     }
     const body = `<section class="resource-page"><div class="page-head"><div><span class="eyebrow">${isCpd ? t("MAKTAB JAMOASI UCHUN", "FOR THE SCHOOL TEAM") : t("SINFDA QO'LLASH UCHUN", "READY FOR THE CLASSROOM")}</span><h1>${isCpd ? t("CPD Activities for Professionals", "CPD Activities for Professionals") : t("Interactive Activities for English Lessons", "Interactive Activities for English Lessons")}</h1><p class="lead">${isCpd ? t("16-maktab ingliz tili o'qituvchilari uchun hamkorlikda bajariladigan kuzatuv, muhokama va refleksiya vositalari.", "Collaborative observation, discussion, and reflection tools for the English teaching team at School No. 16.") : t("A2–B2 darajalariga mos, darsda darhol qo'llash mumkin bo'lgan qisqa o'yin va speaking topshiriqlari.", "Short games and speaking tasks for A2–B2 learners, ready to use in class.")}</p></div><button class="btn btn-sm resource-print" type="button" onclick="window.print()">${t("Chop etish / PDF", "Print / Save as PDF")}</button></div>${canSeeStaffNotes ? `<div class="resource-note">${isCpd ? t("Foydalanish: oyiga bir marta 30–45 daqiqalik metodbirlashma tanlang. Kuzatuvni rivojlantirish uchun o'tkazing; qaydlarni o'quvchi nomlarisiz, dalil va keyingi qadam bilan saqlang. Har bir maktab o'z attestatsiya talablarini tekshiradi.", "Suggested use: set aside a 30–45 minute monthly team meeting. Keep observation developmental; record evidence and next steps without learner names. Check your school's current attestation requirements.") : t("Moslashtirish: sinf hajmi va vaqtga qarab juftlik/guruhlarni o'zgartiring. Xato uchun emas, mazmunli urinish va o'zaro tinglash uchun rag'bat bering. Har bir topshiriqda til tayanchini doskada qoldiring.", "Adapt groups and timing to your class. Reward meaningful attempts and listening, not just error-free answers. Leave the language support visible on the board.")}</div>` : ""}<div class="resource-grid">${cards}</div>${isCpd ? `<article class="card resource-card printable-sheet"><h2>${t("Kuzatuv va refleksiya varag'i", "Observation and reflection sheet")}</h2><p>${t("O'qituvchi (ixtiyoriy): __________  Sana: __________  Dars / sinf: __________  Kelishilgan fokus: __________", "Teacher (optional): __________  Date: __________  Lesson / class: __________  Agreed focus: __________")}</p><ol><li>${t("Aniq kuzatilgan dalil (nima bo'ldi?): ______________________________", "Observed evidence (what happened?): ______________________________")}</li><li>${t("Bu o'quvchilar o'rganishiga qanday ta'sir qildi? ____________________", "How did this affect learner participation or understanding? __________")}</li><li>${t("O'qituvchining kuchli tomoni: ___________________________________", "A strength to build on: __________________________________________")}</li><li>${t("Keyingi safar sinab ko'riladigan bitta qadam: ______________________", "One next step to try: _____________________________________________")}</li><li>${t("Qayta ko'rish sanasi / natijani bilish usuli: ______________________", "Review date / how we will check impact: ___________________________")}</li></ol>${canSeeStaffNotes ? `<p class="muted small">${t("Kuzatuv tavsifi baholash emas: xulosani dalil bilan bog'lang va maxfiylikni saqlang.", "Observation supports learning, not rating: link conclusions to evidence and protect confidentiality.")}</p>` : ""}</article>` : ""}</section>`;
     send(res, 200, layout({ title: isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons", body, user, admin, seo: { path: p, title: `${isCpd ? "CPD Activities for Professionals" : "Interactive Activities for English Lessons"} | CPD Lab`, description: isCpd ? "Collaborative peer observation, discussion, and reflection resources for English teachers." : "Ready-to-use English warm-ups, vocabulary, grammar, and speaking activities for A2–B2." } }));
