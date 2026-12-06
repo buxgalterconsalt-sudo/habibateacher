@@ -2277,9 +2277,9 @@ function clearFailures(ip) {
 }
 
 /* ------------------------------------------------------------------ views */
-function navFor(user, admin, publicPage = false, lang = "uz") {
+function navFor(user, admin, publicPage = false) {
   const copy = siteTexts();
-  const attestationMenuLabel = lang === "en" ? "Category tests" : "Toifa testlari";
+  const attestationMenuLabel = "Toifa testlari";
   if (admin && !publicPage) {
   return `<nav class="nav">
   <a href="/admin" class="active">Admin</a>
@@ -2298,7 +2298,7 @@ function navFor(user, admin, publicPage = false, lang = "uz") {
   ${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${attestationMenuLabel}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>${attestationMenuLabel}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2310,7 +2310,7 @@ function navFor(user, admin, publicPage = false, lang = "uz") {
   ${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${attestationMenuLabel}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>${attestationMenuLabel}</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   <a href="/dashboard">${h(siteTexts().dashboard_page_title || "Kabinet")}</a>
@@ -2378,7 +2378,7 @@ ${seoTags}
   <span class="tag">${admin ? "Admin": "Platforma"}</span>
   </a>
   <div class="bar-right">
-  ${navFor(user, admin, publicPage, res.lang)}
+  ${navFor(user, admin, publicPage)}
   <div class="prefs">
   <div class="lang-switch" aria-label="Til">
   <a href="/lang/uz" class="lang-uz">UZ</a>
@@ -2411,7 +2411,7 @@ ${seoTags}
    : `${siteButtonVisible("nav_home") && String(copy.nav_home || "").trim() ? `<a href="/">${h(copy.nav_home)}</a>` : ""}${newsNavigationLink(user)}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${res.lang === "en" ? "Category tests" : "Toifa testlari"}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa testlari</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -2458,7 +2458,7 @@ ${body}
   <a href="/interactive-activities">Ingliz tili uchun interaktiv mashg'ulotlar</a>
   <a href="/cpd-activities">Mutaxassislar uchun CPD faoliyati</a>
   ${siteButtonVisible("footer_directions") ? `<a href="/#directions">Yo'nalishlar</a>` : ""}
-  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation">${res.lang === "en" ? "Category tests" : "Toifa testlari"}</a>` : ""}
+  ${siteButtonVisible("nav_attestation") && String(copy.nav_attestation || "").trim() ? `<a href="/attestation" data-nav-category-tests>Toifa testlari</a>` : ""}
   ${siteButtonVisible("nav_tkt") && String(copy.nav_tkt || "").trim() ? `<a href="/tkt">${h(copy.nav_tkt)}</a>` : ""}
   ${siteButtonVisible("nav_duel") && String(copy.nav_duel || "").trim() ? `<a href="/duel">${h(copy.nav_duel)}</a>` : ""}
   ${siteButtonVisible("nav_plans") && String(copy.nav_plans || "").trim() ? `<a href="/plans">${h(copy.nav_plans)}</a>` : ""}
@@ -5719,6 +5719,9 @@ const server = http.createServer(async (req, res) => {
     close: "CPD Lab — ustozlar bir-biridan o‘rganadigan, tajriba almashadigan va darslarini yanada mazmunli qiladigan oddiy va samimiy ustaxona. Keling, shu maydonda birga o‘saylik."
   };
   const aboutStoryItems = aboutStory.items.map(([title, text]) => `<article class="card about-story-card"><h3>${h(title)}</h3><p>${h(text)}</p></article>`).join("");
+  const aboutChecks = [copy.about_check_1, copy.about_check_2, copy.about_check_3, copy.about_check_4]
+    .filter((value) => String(value || "").trim())
+    .map((value) => `<li>${h(value)}</li>`).join("");
   const featureCards = [
     ["book", copy.feature_pdf_title, copy.feature_pdf_description],
     ["play", copy.feature_video_title, copy.feature_video_description],
@@ -5752,7 +5755,14 @@ const server = http.createServer(async (req, res) => {
   <div class="wrap landing-hero-grid">
   <div class="landing-hero-copy">
   <span class="eyebrow">${h(copy.hero_eyebrow)}</span>
-  <h1 class="home-hero-message">Muhim sinovlarga yolg‘iz tayyorlanish oson emas — hamisha yonida ishonchli tayanch va amaliy mashq maydoni bo‘lsa, yo‘l ancha yengillashadi. Shu yerda muntazam mashq qiling, xatolaringizni xotirjam tahlil qiling va o‘zingizdagi o‘sishni har kuni ko‘rib boring. Birgalikda ishonch bilan harakat qilsak, albatta yuqori natijalarga chiqamiz.</h1>
+  <div class="home-hero-story">
+    <h1 class="home-hero-message">${h(aboutStory.title)}</h1>
+    <p>${h(aboutStory.intro)}</p>
+    <h2>${h(aboutStory.whyTitle)}</h2><p>${h(aboutStory.why)}</p>
+    <h2>${h(aboutStory.helpTitle)}</h2>
+    <div class="home-hero-story-points">${aboutStoryItems}</div>
+    <p class="home-hero-story-close">${h(aboutStory.close)}</p>
+  </div>
   <p class="lead">${h(copy.hero_description)}</p>
   <div class="landing-actions">
   ${user || !siteButtonVisible("hero_register") || !String(copy.hero_primary || "").trim() ? "" : `<a class="btn btn-primary" href="/register">${h(copy.hero_primary)} <span aria-hidden="true">↗</span></a>`}
@@ -5808,14 +5818,14 @@ const server = http.createServer(async (req, res) => {
   </section>
 
   <section class="section about" id="about" data-home-section="about">
-  <div class="wrap about-story">
-    <span class="eyebrow">${h(copy.about_eyebrow)}</span>
-    <h2>${h(aboutStory.title)}</h2>
-    <p class="muted about-story-intro">${h(aboutStory.intro)}</p>
-    <article class="card about-story-why"><h3>${h(aboutStory.whyTitle)}</h3><p>${h(aboutStory.why)}</p></article>
-    <h3 class="about-story-heading">${h(aboutStory.helpTitle)}</h3>
-    <div class="about-story-grid">${aboutStoryItems}</div>
-    <p class="about-story-close">${h(aboutStory.close)}</p>
+  <div class="wrap about-grid">
+  <div>
+  <span class="eyebrow">${h(copy.about_eyebrow)}</span>
+  <h2>${h(copy.about_title)}</h2>
+  <p class="muted">${h(copy.about_description)}</p>
+  ${aboutChecks ? `<ul class="check-list">${aboutChecks}</ul>` : ""}
+  </div>
+  <div class="about-art"><div class="about-mark">H</div><b>${h(copy.about_card_title)}</b><p>${h(copy.about_card_description)}</p></div>
   </div>
   </section>
 

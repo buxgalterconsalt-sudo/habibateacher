@@ -634,6 +634,7 @@ function translateCore(text, lang) {
 export function translateHtml(html, lang) {
   if (lang === "uz" || !I18N[lang]) return html;
   let out = html.replace('<html lang="uz">', `<html lang="${lang}">`);
+  out = out.replace(/(<a\b[^>]*\bdata-nav-category-tests(?:="")?[^>]*>)[\s\S]*?(<\/a>)/g, "$1Category tests$2");
   out = out.replace(/<title>([\s\S]*?)<\/title>/, (match, inner) => {
     const parts = inner.split(/[\u0000-\u001f\u2014\u2013]+|\s{2,}/).map((part) => translateCore(part, lang).trim()).filter(Boolean);
     return `<title>${parts.join(" - ")}</title>`;
