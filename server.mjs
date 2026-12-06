@@ -2384,7 +2384,7 @@ ${seoTags}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312b5a6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='%2303211d'%3EH%3C/text%3E%3C/svg%3E">
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
-<link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
+<link rel="stylesheet" href="/assets/platform.css?v=20261206navrail">
 </head>
 <body${admin && !publicPage ? ` class="admin-page"` : isStudentPage ? ` class="student-page${isDashboard ? " is-dashboard" : ""}"` : ""}>
 <header class="topbar">
@@ -4738,7 +4738,7 @@ function testDocument({ title, body }) {  return `<!DOCTYPE html>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231e40af'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3EH%3C/text%3E%3C/svg%3E">
 
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ht_theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
-<link rel="stylesheet" href="/assets/platform.css?v=20261204mobilelang">
+<link rel="stylesheet" href="/assets/platform.css?v=20261206navrail">
 </head>
 <body class="test-body student-page">
 ${body}
@@ -5711,12 +5711,11 @@ const server = http.createServer(async (req, res) => {
       const groupKeys = ["warmup", "speaking", "vocab"];
       if (!db.prepare("SELECT COUNT(*) AS count FROM interactive_activity_cards").get().count) {
         const insertSeed = db.prepare(`INSERT OR IGNORE INTO interactive_activity_cards (card_key, category, title_uz, title_en, level, duration, materials_uz, materials_en, steps_uz, steps_en, is_published, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`);
-        const seed = db.transaction(() => classroomGroups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
+        classroomGroups.forEach((group, groupIndex) => group.items.forEach((item, itemIndex) => {
           const [level = "", duration = ""] = item.meta.split("·").map((part) => part.trim());
           const steps = JSON.stringify(item.steps);
           insertSeed.run(`${groupKeys[groupIndex]}-${itemIndex + 1}`, groupKeys[groupIndex], item.title, item.title, level, duration, item.materials, item.materials, steps, steps, itemIndex + 1, nowISO());
-        })));
-        seed();
+        }));
       }
       const categoryTitles = Object.fromEntries(groupKeys.map((key, index) => [key, classroomGroups[index].title]));
       const activityRows = db.prepare(`SELECT * FROM interactive_activity_cards ${admin ? "" : "WHERE is_published = 1"} ORDER BY CASE category WHEN 'warmup' THEN 1 WHEN 'speaking' THEN 2 WHEN 'vocab' THEN 3 ELSE 4 END, position, id`).all();
